@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 855ac6d5f6d51dc499dec9bd9a5ae0f9, type: 3}
+  m_Name: MenuCatalog
+  m_EditorClassIdentifier: Rogue.UI::Rogue.UI.MenuCatalog
+  theme: {fileID: 11400000, guid: 6c1d8b7e76dff224b8f9736783a443c3, type: 2}
+  roster: {fileID: 11400000, guid: 0285dda0279707748b39afb28cd6b161, type: 2}
+  humans:
+  - name: Vulto
+    description: "Operador t\xE1tico: colete, joelheira e luva."
+    prefab: {fileID: -7504184398531512168, guid: e15f837afda04158837783b1d02a6b06, type: 3}
+    avatar: {fileID: 9000000, guid: 555739917d192a1429dedb110dd11109, type: 2}
+    bodyHeight: 1.8195864
+    rosterIndex: 0
+    bodyTint: {r: 1, g: 1, b: 1, a: 1}
+    glowColor: {r: 0, g: 0, b: 0, a: 1}
+    price: 0
+    premium: 0
+    skinPrice: 300
+  - name: Brasa
+    description: "Brigona de rua: jaqueta curta e t\xEAnis."
+    prefab: {fileID: -7504184398531512168, guid: 6dae43fbe1db4ce3a85bcc51637976fe, type: 3}
+    avatar: {fileID: 9000000, guid: e38851aff2891f94ba4d074c5e9ace34, type: 2}
+    bodyHeight: 1.7750511
+    rosterIndex: 1
+    bodyTint: {r: 1, g: 1, b: 1, a: 1}
+    glowColor: {r: 0, g: 0, b: 0, a: 1}
+    price: 0
+    premium: 0
+    skinPrice: 300
+  - name: "Pist\xE3o"
+    description: "Mec\xE2nico da f\xE1brica: macac\xE3o e capacete."
+    prefab: {fileID: -7504184398531512168, guid: d4d14ff83c724ba2b6043870ca31c6cd, type: 3}
+    avatar: {fileID: 9000000, guid: b35159b7630defa4988d706cfa1126c6, type: 2}
+    bodyHeight: 1.8195864
+    rosterIndex: 2
+    bodyTint: {r: 1, g: 1, b: 1, a: 1}
+    glowColor: {r: 0, g: 0, b: 0, a: 1}
+    price: 0
+    premium: 0
+    skinPrice: 300
+  - name: "Fa\xEDsca"
+    description: 'Hacker: agasalho esportivo e fone.'
+    prefab: {fileID: -7504184398531512168, guid: 981c469f39074d38a4a99b034bfdfed5, type: 3}
+    avatar: {fileID: 9000000, guid: 191e2452c47819d498462e5909bc9abd, type: 2}
+    bodyHeight: 1.7750511
+    rosterIndex: 3
+    bodyTint: {r: 1, g: 1, b: 1, a: 1}
+    glowColor: {r: 0, g: 0, b: 0, a: 1}
+    price: 0
+    premium: 0
+    skinPrice: 300
+  - name: Coruja
+    description: "Atirador: camisa de campo, colete leve e bon\xE9."
+    prefab: {fileID: -7504184398531512168, guid: ac6cb7e1be6a4609aca33b580608dc75, type: 3}
+    avatar: {fileID: 9000000, guid: 18c7f3290e29fee4185eaddd5a5926a8, type: 2}
+    bodyHeight: 1.8195864
+    rosterIndex: 4
+    bodyTint: {r: 1, g: 1, b: 1, a: 1}
+    glowColor: {r: 0, g: 0, b: 0, a: 1}
+    price: 800
+    premium: 0
+    skinPrice: 300
+  - name: Sombra
+    description: "Infiltradora: traje justo, m\xE1scara e botas altas."
+    prefab: {fileID: -7504184398531512168, guid: 80b5bcdfc2c841bab9423b2029fa546d, type: 3}
+    avatar: {fileID: 9000000, guid: 0bca82a8d09d0124e8596279f4a4f03f, type: 2}
+    bodyHeight: 1.7750511
+    rosterIndex: 5
+    bodyTint: {r: 1, g: 1, b: 1, a: 1}
+    glowColor: {r: 0, g: 0, b: 0, a: 1}
+    price: 1200
+    premium: 0
+    skinPrice: 300
+  nonHumans:
+  - name: "Rob\xF4 Y"
+    description: Unidade de assalto. Blindagem escura e juntas de energia laranja.
+    prefab: {fileID: 919132149155446097, guid: 07c3599f1a731574cbc8f0c1ebfae4b0, type: 3}
+    avatar: {fileID: 9000000, guid: 21446dff6e1a6eb4b8e8398635f49799, type: 2}
+    bodyHeight: 1.8
+    rosterIndex: -1
+    bodyTint: {r: 0.22, g: 0.24, b: 0.29, a: 1}
+    glowColor: {r: 1, g: 0.45, b: 0.1, a: 1}
+    price: 0
+    premium: 0
+    skinPrice: 300
+  - name: "Rob\xF4 X"
+    description: "Modelo de infiltra\xE7\xE3o. Leve, branco e de olhos vermelhos."
+    prefab: {fileID: 919132149155446097, guid: c87749f4e15a05541ac675c7f95b318d, type: 3}
+    avatar: {fileID: 9000000, guid: 433bbffe2e3d4b64c9723d640bb362b5, type: 2}
+    bodyHeight: 1.75
+    rosterIndex: -1
+    bodyTint: {r: 0.85, g: 0.87, b: 0.9, a: 1}
+    glowColor: {r: 1, g: 0.18, b: 0.25, a: 1}
+    price: 800
+    premium: 0
+    skinPrice: 300
+  - name: Alien 1
+    description: "Visitante de outro sistema. Ningu\xE9m sabe o que ele quer."
+    prefab: {fileID: 919132149155446097, guid: 79b411aba218f754ca0c70b5477b85bc, type: 3}
+    avatar: {fileID: 9000000, guid: b4f13700eaf55a94fa50ac927dc962e4, type: 2}
+    bodyHeight: 1.85
+    rosterIndex: -1
+    bodyTint: {r: 1, g: 1, b: 1, a: 1}
+    glowColor: {r: 0, g: 0, b: 0, a: 1}
+    price: 1000
+    premium: 0
+    skinPrice: 300
+  - name: Alien 2
+    description: "Ca\xE7ador alien\xEDgena. Alto, silencioso e paciente."
+    prefab: {fileID: 919132149155446097, guid: 12a7770afe426244eb1b544c6c69152c, type: 3}
+    avatar: {fileID: 9000000, guid: f5bf2405344bd384795740f2a8368aa5, type: 2}
+    bodyHeight: 1.9
+    rosterIndex: -1
+    bodyTint: {r: 1, g: 1, b: 1, a: 1}
+    glowColor: {r: 0, g: 0, b: 0, a: 1}
+    price: 150
+    premium: 1
+    skinPrice: 300
+  idleController: {fileID: 9100000, guid: e08e56bb114275548b0436905e9b52f2, type: 2}
+  saberPrefab: {fileID: 8490346843427644417, guid: 680880df2111868418110a03ca1929e4, type: 3}
+  toonTemplate: {fileID: 2100000, guid: ee23ca99c878a894d9ad26bde53f9a7a, type: 2}
+  primaries:
+  - {fileID: 11400000, guid: 258b4bb2d413125458a15de1b7f8cf96, type: 2}
+  - {fileID: 11400000, guid: dd3c60febca19ff4790126a47e7fd5d4, type: 2}
+  - {fileID: 11400000, guid: 72cb7e42cc487414e94db9cc0cf8be48, type: 2}
+  - {fileID: 11400000, guid: 71057cee59a2e244781cc0357d6d8e72, type: 2}
+  - {fileID: 11400000, guid: 96b45ef194f421d469ab6f8c38599b8d, type: 2}
+  - {fileID: 11400000, guid: 3e8c91321dce62c448b000fb0ff0d94a, type: 2}
+  - {fileID: 11400000, guid: 4c18981790bbf7b41acf5063517bc459, type: 2}
+  secondaries:
+  - {fileID: 11400000, guid: 9cd468eda21da9e4495d979a5159b701, type: 2}
+  - {fileID: 11400000, guid: 38414a82301507b41b7f5ebb432d2355, type: 2}
+  gadgets:
+  - {fileID: 11400000, guid: 515fafb764e62fa49ae9d65db6f43bbd, type: 2}
+  - {fileID: 11400000, guid: e118a919991e3f44cb9692bb98130dd3, type: 2}
+  - {fileID: 11400000, guid: 4968355af994c05458a64353bd957354, type: 2}
+  fixedItems:
+  - {fileID: 11400000, guid: 8c7d01a1609d2f945843a06e77a95dcb, type: 2}
+  - {fileID: 11400000, guid: ea4532340e632b24882e41c48fe266be, type: 2}
+  - {fileID: 11400000, guid: a7d88c370b620ce48bde02fc2e5dc489, type: 2}
+  ships:
+  - {fileID: 919132149155446097, guid: e9343f7b6a521c9459e4e70a893e6e8b, type: 3}
+  - {fileID: 919132149155446097, guid: 940bc9c8899f81045b0a46b9f16a6044, type: 3}
+  - {fileID: 919132149155446097, guid: df1f990c2fe3ab74183a475baf20e42a, type: 3}
+  - {fileID: 919132149155446097, guid: ef184b69669397b4cb16f8a6a4d06d14, type: 3}
+  planetMaterial: {fileID: 2100000, guid: 90b9519643e2cbe4c9518f8173b5604e, type: 2}
+  atmosphereMaterial: {fileID: 2100000, guid: a423d2b2e53b7fa4cbbe103d2797fdcf, type: 2}
+  glowMaterial: {fileID: 2100000, guid: faa8e0d5cc429c34f9ddd29e461312f9, type: 2}
+  ringMaterial: {fileID: 2100000, guid: 075365f32018dd442a8ac34e5703d429, type: 2}
+  platformMaterial: {fileID: 2100000, guid: d74d344e87993c54ca0bfc0ce0791d30, type: 2}

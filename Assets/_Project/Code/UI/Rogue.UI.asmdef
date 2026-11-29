@@ -1,0 +1,6 @@
+{
+  "name": "Rogue.UI",
+  "rootNamespace": "Rogue.UI",
+  "references": ["Rogue.Core", "Rogue.Gameplay", "Rogue.GameModes", "UnityEngine.UI", "Unity.InputSystem"],
+  "autoReferenced": true
+}

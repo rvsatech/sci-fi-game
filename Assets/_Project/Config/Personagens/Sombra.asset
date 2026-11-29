@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 245b5abe97d32f74c9bb5b1db9a7cef6, type: 3}
+  m_Name: Sombra
+  m_EditorClassIdentifier: Rogue.Gameplay::Rogue.Gameplay.CharacterDefinition
+  id: sombra
+  displayName: Sombra
+  description: "Infiltradora: traje justo, m\xE1scara e botas altas."
+  model: {fileID: -7504184398531512168, guid: 80b5bcdfc2c841bab9423b2029fa546d, type: 3}
+  bodyHeight: 1.7750511
+  hipsScale: 1.01618
+  animationHostPath: 
+  skins:
+  - id: padrao
+    displayName: "Padr\xE3o"
+    body: {fileID: 2100000, guid: 1a3f12e326267654e99954d9355ee0b0, type: 2}
+    hair: {fileID: 2100000, guid: 6f400d3de5ee6484abf66a5fd82f411c, type: 2}
+    eyes: {fileID: 2100000, guid: 70c9d415d44f7c54ca276f2447098477, type: 2}
+    accessories: {fileID: 0}
+    parts: []
+    hideHair: 0
+  - id: prata
+    displayName: Prata
+    body: {fileID: 2100000, guid: dd868f6b4015c164d9d054623066b54a, type: 2}
+    hair: {fileID: 2100000, guid: 6ce33185c4f778e47853223c39b0f9b2, type: 2}
+    eyes: {fileID: 2100000, guid: 70c9d415d44f7c54ca276f2447098477, type: 2}
+    accessories: {fileID: 0}
+    parts: []
+    hideHair: 0
+  - id: carmim
+    displayName: Carmim
+    body: {fileID: 2100000, guid: 280de94d645051743a4df12d6821740a, type: 2}
+    hair: {fileID: 2100000, guid: 5f4eda6ad0bfed042ab2aa3b5365ff30, type: 2}
+    eyes: {fileID: 2100000, guid: 70c9d415d44f7c54ca276f2447098477, type: 2}
+    accessories: {fileID: 0}
+    parts: []
+    hideHair: 1

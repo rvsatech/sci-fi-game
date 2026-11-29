@@ -112,3 +112,11 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Assets da Asset Store (licença EULA: não podem ficar em repositório público)
+/[Aa]ssets/JMO Assets/
+/[Aa]ssets/JMO Assets.meta
+
+# Mixamo (Adobe): pode usar no jogo, mas não pode distribuir os arquivos soltos (e são grandes demais para o GitHub)
+/[Aa]ssets/ThirdParty/Mixamo/
+/[Aa]ssets/ThirdParty/Mixamo.meta

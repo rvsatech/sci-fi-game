@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 245b5abe97d32f74c9bb5b1db9a7cef6, type: 3}
+  m_Name: Brasa
+  m_EditorClassIdentifier: Rogue.Gameplay::Rogue.Gameplay.CharacterDefinition
+  id: brasa
+  displayName: Brasa
+  description: "Brigona de rua: jaqueta curta e t\xEAnis."
+  model: {fileID: -7504184398531512168, guid: 6dae43fbe1db4ce3a85bcc51637976fe, type: 3}
+  bodyHeight: 1.7750511
+  hipsScale: 1.01618
+  animationHostPath: 
+  skins:
+  - id: padrao
+    displayName: "Padr\xE3o"
+    body: {fileID: 2100000, guid: 0af125b68eaca0349ac653cf992635cc, type: 2}
+    hair: {fileID: 2100000, guid: 3ad6015c989776e478af626ecb0013f6, type: 2}
+    eyes: {fileID: 2100000, guid: 70c9d415d44f7c54ca276f2447098477, type: 2}
+    accessories: {fileID: 0}
+    parts: []
+    hideHair: 0
+  - id: neon
+    displayName: Neon
+    body: {fileID: 2100000, guid: ffc3569658087674fa9464014cc719e8, type: 2}
+    hair: {fileID: 2100000, guid: 495654f8429ca1b40bc2117eb1fb4eea, type: 2}
+    eyes: {fileID: 2100000, guid: 70c9d415d44f7c54ca276f2447098477, type: 2}
+    accessories: {fileID: 0}
+    parts: []
+    hideHair: 0
+  - id: ouro
+    displayName: Ouro
+    body: {fileID: 2100000, guid: cf80f30d2c5690d4da8ee01cf0dbf022, type: 2}
+    hair: {fileID: 2100000, guid: 6796087ee5c83fb41a0be595e1c62ca6, type: 2}
+    eyes: {fileID: 2100000, guid: 70c9d415d44f7c54ca276f2447098477, type: 2}
+    accessories: {fileID: 0}
+    parts: []
+    hideHair: 0

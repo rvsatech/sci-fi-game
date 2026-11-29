@@ -1,0 +1,212 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05490afbcf71fc044a242ae939fc0127, type: 3}
+  m_Name: KitMedico
+  m_EditorClassIdentifier: Rogue.Gameplay::Rogue.Gameplay.WeaponConfig
+  displayName: "Kit m\xE9dico"
+  slot: 5
+  kind: 3
+  icon: {fileID: 21300000, guid: e58c4699cfe5f26478e39d26b697d610, type: 3}
+  description: "Cura parte da vida. Voc\xEA anda devagar enquanto usa."
+  moveSpeedMultiplier: 0.5
+  firingGroundSpeedPenalty: 0
+  equipTime: 0.3
+  automatic: 0
+  fireRate: 10
+  damage: 0
+  headshotMultiplier: 1
+  chestMultiplier: 1
+  stomachMultiplier: 1
+  armMultiplier: 1
+  legMultiplier: 1
+  scopeFieldOfView: 0
+  scopedSpreadDegrees: 0
+  movingSpreadDegrees: 0
+  scopedMoveSpeedMultiplier: 1
+  unscopeAfterShotTime: 0
+  recoilVertical: 0
+  recoilHorizontal: 0
+  recoilMaxVertical: 7
+  recoilKickTime: 0.05
+  recoilRecoveryDelay: 0.12
+  recoilRecoverySpeed: 12
+  recoilCrouchFactor: 0.8
+  recoilProneFactor: 0.6
+  recoilAirFactor: 1.3
+  recoilAimFactor: 0.6
+  recoilVisualTilt: 0
+  magazineSize: 0
+  reserveAmmo: 0
+  infiniteMagazine: 0
+  infiniteReserve: 0
+  reloadTime: 2
+  autoReloadWhenEmpty: 1
+  range: 150
+  spreadDegrees: 0.6
+  airSpreadDegrees: 1.5
+  proneSpreadFactor: 0.5
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294966779
+  meleeRange: 1.9
+  meleeRadius: 0.45
+  meleeAttackDuration: 0.32
+  meleeHitTime: 0.1
+  canBlock: 0
+  standMoves: []
+  movingMoves: []
+  comboWindow: 0.5
+  blockImpactMove:
+    clip: 
+    from: 0
+    to: 0
+    hit: 0
+    speed: 0
+  aimHoldOffset: {x: 0.1, y: -0.2, z: 0.3}
+  twoHanded: 1
+  recoilDistance: 0.06
+  tracerDuration: 0.05
+  tracerWidth: 0.03
+  tracerColor: {r: 0, g: 0, b: 0, a: 1}
+  secondaryWeapon: 0
+  muzzleFxPrefab: {fileID: 0}
+  muzzleFxScale: 1
+  impactFxPrefab: {fileID: 0}
+  impactFxScale: 1
+  bodyImpactFxPrefab: {fileID: 0}
+  bodyImpactFxScale: 1
+  detonationFxPrefab: {fileID: 0}
+  detonationFxScale: 1
+  extraDetonationFxPrefab: {fileID: 0}
+  extraDetonationFxScale: 1
+  thrownGlowColor: {r: 0, g: 0, b: 0, a: 1}
+  useFxPrefab: {fileID: 5824670795371433373, guid: f6fd568b816c64943a44efc3add3a881, type: 3}
+  useFxScale: 0.6
+  useFxTint: {r: 0.35, g: 1, b: 0.45, a: 1}
+  muzzleFlashDuration: 0.04
+  muzzleFlashScale: 1
+  shellLength: 0
+  shellColor: {r: 0.86, g: 0.66, b: 0.3, a: 1}
+  action: 0
+  actionDelay: 0.2
+  actionDuration: 0.45
+  actionTravel: 0
+  reloadShellInserts: 0
+  pellets: 1
+  falloffStart: 0
+  falloffEnd: 0
+  falloffMinFactor: 1
+  throwableType: 0
+  throwSpeed: 16
+  shortThrowSpeed: 7
+  throwUpAngle: 8
+  fuseTime: 2.5
+  throwRecoveryTime: 0.3
+  throwArmTime: 0.45
+  throwReleaseDelay: 0.2
+  effectRadius: 2.2
+  maxDamage: 100
+  damageSteps: 0
+  damageStepLoss: 0.1
+  minDamage: 30
+  flashMaxDistance: 25
+  flashFullBlindDistance: 12
+  flashMaxBlindTime: 2.5
+  flashFadeTime: 1.5
+  smokeHeight: 2.6
+  smokeDuration: 15
+  particleMaterial: {fileID: 0}
+  glowMaterial: {fileID: 0}
+  useTime: 2.5
+  healPercent: 0.4
+  itemCount: 3
+  infiniteItems: 1
+  fireSound:
+    clips: []
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatialBlend: 1
+    maxDistance: 35
+  equipSound:
+    clips:
+    - {fileID: 8300000, guid: 52c26d0fde8f5df45885157d998a015d, type: 3}
+    - {fileID: 8300000, guid: 49c008dc5a164254cb313565bd47b4db, type: 3}
+    - {fileID: 8300000, guid: d8b592d081d8b2e448920d5e8c706a0a, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatialBlend: 1
+    maxDistance: 15
+  dryFireSound:
+    clips: []
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatialBlend: 1
+    maxDistance: 35
+  reloadOutSound:
+    clips: []
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatialBlend: 1
+    maxDistance: 35
+  reloadInSound:
+    clips: []
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatialBlend: 1
+    maxDistance: 35
+  reloadRackSound:
+    clips: []
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatialBlend: 1
+    maxDistance: 35
+  swingSound:
+    clips: []
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatialBlend: 1
+    maxDistance: 35
+  meleeHitSound:
+    clips: []
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatialBlend: 1
+    maxDistance: 35
+  useCompleteSound:
+    clips:
+    - {fileID: 8300000, guid: 53db9b9144d6d964aa94117b47983ffe, type: 3}
+    - {fileID: 8300000, guid: f77618123e2e0224fb3af927b99e91a2, type: 3}
+    - {fileID: 8300000, guid: a21ca255324a3e34391d270ea40db807, type: 3}
+    - {fileID: 8300000, guid: 874a723b7a8936248b4bb402d729e259, type: 3}
+    volume: 0.55
+    pitch: {x: 0.98, y: 1.02}
+    spatialBlend: 0.3
+    maxDistance: 15
+  bounceSound:
+    clips: []
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatialBlend: 1
+    maxDistance: 35
+  detonateSound:
+    clips: []
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatialBlend: 1
+    maxDistance: 35
+  ringSound:
+    clips: []
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatialBlend: 1
+    maxDistance: 35
+  defaultsVersion: 11

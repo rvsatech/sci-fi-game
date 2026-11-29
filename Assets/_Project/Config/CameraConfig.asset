@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24ffee07e6b181146a321239e048842a, type: 3}
+  m_Name: CameraConfig
+  m_EditorClassIdentifier: Rogue.Gameplay::Rogue.Gameplay.CameraConfig
+  fieldOfView: 60
+  distance: 3.2
+  shoulderOffset: 0.65
+  aimFieldOfView: 44
+  aimDistance: 1.45
+  aimShoulderOffset: 0.62
+  aimLerpSpeed: 10
+  scopeLerpSpeed: 12
+  aimSensitivity: 0.6
+  scopeSensitivity: 1
+  standPivotHeight: 1.6
+  crouchPivotHeight: 1.3
+  pronePivotHeight: 0.75
+  pivotHeightSpeed: 2.5
+  speedFovBoost: 5
+  slideFovBoost: 7
+  wallRunFovBoost: 5
+  fovBoostSpeed: 6
+  wallRunTilt: 6
+  landDip: 0.22
+  landDipMinSpeed: 9
+  landDipMaxSpeed: 18
+  shotShake: 1
+  wallRunDistanceBoost: 2.4
+  wallRunShoulderOffset: 0.6
+  aimShotTremor: 0.55
+  hipShotTremor: 0.2
+  tremorRecovery: 16
+  collisionRadius: 0.2
+  minDistance: 0.1
+  collisionMask:
+    serializedVersion: 2
+    m_Bits: 4294966779
+  defaultsVersion: 3

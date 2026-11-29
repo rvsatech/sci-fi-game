@@ -1,0 +1,8 @@
+{
+  "name": "Rogue.EditorTools",
+  "rootNamespace": "Rogue.EditorTools",
+  "references": ["Rogue.Core", "Rogue.Gameplay", "Rogue.DebugTools", "Rogue.UI", "Rogue.GameModes", "SciFi.Editor", "Unity.InputSystem", "UnityEngine.UI",
+    "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}
