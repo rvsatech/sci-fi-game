@@ -45,6 +45,7 @@ namespace Rogue.Gameplay
             new Entry("IceWall", "Barreira", "EQUIPAMENTO", "<Keyboard>/e"),
             new Entry("Gadget", "Gadget (granada...)", "EQUIPAMENTO", "<Keyboard>/g"),
             new Entry("Inventory", "Inventário", "EQUIPAMENTO", "<Keyboard>/b"),
+            new Entry("Interact", "Pegar orbe / interagir", "EQUIPAMENTO", "<Keyboard>/f"),
         };
 
         private const string Prefix = "rogue.tecla.";

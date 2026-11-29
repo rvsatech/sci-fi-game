@@ -78,6 +78,8 @@ namespace Rogue.EditorTools
                 BuildBase(north);
                 BuildCatapultHalf(north);
                 BuildDeckCover(north);
+                BuildParkourWalls(north);
+                BuildHealZone(north);
             }
             BuildSky();
 
@@ -91,7 +93,7 @@ namespace Rogue.EditorTools
             var mode = new GameObject("Modo_ColetaDeOrbes").AddComponent<OrbGrabMode>();
             Assign(mode, "reactor", reactor);
             Assign(mode, "humanSpawn", spawnPoint);
-            Assign(mode, "orbMaterial", GetUnlitMaterial("Nave_Orbe", new Color(2.2f, 1.7f, 4.4f)));
+            Assign(mode, "orbMaterial", GetUnlitMaterial("Nave_Orbe", new Color(4f, 2.9f, 0.6f)));
             Assign(mode, "spawnSound", AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/sabre_ligar.ogg"));
             Assign(mode, "pickupSound", AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/ui_confirmar.ogg"));
             Assign(mode, "winSound", AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/anuncio_5.ogg"));
@@ -103,7 +105,7 @@ namespace Rogue.EditorTools
                 standHeight, TrainingBot.BotAttack.Shooter);
             CreateTrainingBot(bots, "Atirador_Torre", new Vector3(-15f, 3.2f, 26f), false, spawn, botMaterial, targetLayer,
                 standHeight, TrainingBot.BotAttack.Shooter);
-            CreateTrainingBot(bots, "Espadachim_Reator", new Vector3(-2.5f, 0f, 9.5f), false, spawn, botMaterial, targetLayer,
+            CreateTrainingBot(bots, "Espadachim_Reator", new Vector3(1.2f, 0f, 16.5f), false, spawn, botMaterial, targetLayer,
                 standHeight, TrainingBot.BotAttack.Saber);
             CreateTrainingBot(bots, "Alvo_Catapulta", new Vector3(-13f, 1.8f, 3f), false, spawn, botMaterial, targetLayer, standHeight);
             return spawn;
@@ -136,20 +138,15 @@ namespace Rogue.EditorTools
 
             // Borda: amurada baixa (1 m) + campo de força azul até 6 m + parede invisível alta.
             Transform edge = Group("Borda");
-            Material field = ShieldMaterial("Nave_Campo_Forca", new Color(0.3f, 0.7f, 1f, 0.12f));
             Material glow = GetUnlitMaterial("Mapa_Grade_Luz", new Color(0.4f, 1.4f, 2.4f));
             foreach (int sx in new[] { -1, 1 })
             {
                 Block("Amurada", edge, new Vector3(sx * (DeckHalfX - 0.2f), 0.5f, 0f), new Vector3(0.4f, 1f, DeckHalfZ * 2f), mArmor, mapBlock);
                 Block("Amurada_Luz", edge, new Vector3(sx * (DeckHalfX - 0.2f), 1.02f, 0f), new Vector3(0.42f, 0.04f, DeckHalfZ * 2f),
                     glow, mapBlock, collider: false);
-                Block("Campo_Forca", edge, new Vector3(sx * (DeckHalfX - 0.2f), 3.5f, 0f), new Vector3(0.05f, 5f, DeckHalfZ * 2f),
-                    field, mapBlock, collider: false);
                 Block("Amurada", edge, new Vector3(0f, 0.5f, sx * (DeckHalfZ - 0.2f)), new Vector3(DeckHalfX * 2f, 1f, 0.4f), mArmor, mapBlock);
                 Block("Amurada_Luz", edge, new Vector3(0f, 1.02f, sx * (DeckHalfZ - 0.2f)), new Vector3(DeckHalfX * 2f, 0.04f, 0.42f),
                     glow, mapBlock, collider: false);
-                Block("Campo_Forca", edge, new Vector3(0f, 3.5f, sx * (DeckHalfZ - 0.2f)), new Vector3(DeckHalfX * 2f, 5f, 0.05f),
-                    field, mapBlock, collider: false);
                 Invisible(edge, new Vector3(sx * (DeckHalfX + 0.3f), 12f, 0f), new Vector3(1f, 24f, DeckHalfZ * 2f + 2f));
                 Invisible(edge, new Vector3(0f, 12f, sx * (DeckHalfZ + 0.3f)), new Vector3(DeckHalfX * 2f + 2f, 24f, 1f));
             }
@@ -225,7 +222,7 @@ namespace Rogue.EditorTools
                 Ramp("Reator_Rampa", c, M(north, 0f, 0f, -7.6f), M(north, 0f, 1.2f, -4f), 4.5f, mDeckDark);
             }
             // O reator: base blindada, anel e núcleo roxo brilhando (os orbes saem dele).
-            Material orb = GetUnlitMaterial("Nave_Orbe", new Color(2.2f, 1.7f, 4.4f));
+            Material orb = GetUnlitMaterial("Nave_Orbe", new Color(4f, 2.9f, 0.6f));
             Block("Reator_Base", c, new Vector3(0f, 1.9f, 0f), new Vector3(1.6f, 1.4f, 1.6f), mHullDark, mapClimb);
             Disc("Reator_Anel", c, new Vector3(0f, 2.62f, 0f), 2f, orb);
             GameObject core = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -235,7 +232,7 @@ namespace Rogue.EditorTools
             core.transform.position = new Vector3(0f, 3.1f, 0f);
             core.transform.localScale = Vector3.one * 0.9f;
             core.GetComponent<MeshRenderer>().sharedMaterial = orb;
-            PointLight(c, new Vector3(0f, 3.4f, 0f), new Color(0.7f, 0.55f, 1f), 3f, 12f);
+            PointLight(c, new Vector3(0f, 3.4f, 0f), new Color(1f, 0.8f, 0.35f), 3f, 12f);
             reactor = new GameObject("Saida_Orbes").transform;
             reactor.SetParent(c, false);
             reactor.position = new Vector3(0f, 1.2f, 0f);
@@ -303,6 +300,58 @@ namespace Rogue.EditorTools
             Block("Barricada", t, M(north, 15.5f, 0.65f, -23f), new Vector3(0.7f, 1.3f, 3f), mArmor, mapClimb);
             Prop($"{SpaceKit}/turret_double.fbx", M(north, 7f, 0f, -16f), MYaw(north, 0f), 2f, true, t, mapClimb, true);
             Prop($"{StationKit}/container.fbx", M(north, -2.5f, 0f, -18f), MYaw(north, 0f), 1.1f, true, t, mapClimb, true, mStationToon);
+        }
+
+        // ===================== Parkour: escudos defletores (paredes de correr) =====================
+
+        /// <summary>
+        /// Escudos defletores do convés (placas blindadas em pé, 4,5 m): paredes para correr nelas e pular de uma
+        /// para outra. Dois pares por lado (corredor entre eles ~4 m) + uma placa perto de cada torre.
+        /// Também servem de cobertura alta. A faixa azul em cima mostra que dá para correr nela.
+        /// </summary>
+        private static void BuildParkourWalls(bool north)
+        {
+            Transform t = Group(north ? "Parkour_Norte" : "Parkour_Sul");
+            Material glow = GetUnlitMaterial("Mapa_Grade_Luz", new Color(0.4f, 1.4f, 2.4f));
+            foreach (var (x, z, length) in new[]
+                     {
+                         (-2.6f, -12.5f, 6f),  // par do meio (oeste)
+                         (2.6f, -12.5f, 6f),   // par do meio (leste): correr de um lado para o outro
+                         (-8f, -21f, 6.5f),    // perto da torre de vigia
+                         (9f, -23f, 6.5f),     // flanco leste, antes da rampa da ilha
+                     })
+            {
+                Block("Defletor", t, M(north, x, 2.25f, z), new Vector3(0.45f, 4.5f, length), mArmor, mapClimb);
+                Block("Defletor_Faixa", t, M(north, x, 4.3f, z), new Vector3(0.47f, 0.08f, length), glow, mapClimb, collider: false);
+                Block("Defletor_Base", t, M(north, x, 0.15f, z), new Vector3(0.9f, 0.3f, length + 0.4f), mHullDark, mapClimb);
+            }
+        }
+
+        // ===================== Regeneração (na base) =====================
+
+        private static void BuildHealZone(bool north)
+        {
+            Transform t = Group(north ? "Regeneracao_Norte" : "Regeneracao_Sul");
+            Vector3 at = M(north, 0f, 0.6f, -33f);
+            Material green = GetUnlitMaterial("Nave_Cura", new Color(0.35f, 2.4f, 0.8f));
+            Disc("Cura_Anel", t, at + Vector3.up * 0.003f, 6.2f, green);
+            Disc("Cura_Miolo", t, at + Vector3.up * 0.005f, 5.8f, mDeckDark);
+            GameObject pulse = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            pulse.name = "Cura_Onda";
+            Object.DestroyImmediate(pulse.GetComponent<Collider>());
+            pulse.transform.SetParent(t, false);
+            pulse.transform.position = at + Vector3.up * 0.007f;
+            pulse.transform.localScale = new Vector3(1f, 0.004f, 1f);
+            var r = pulse.GetComponent<MeshRenderer>();
+            r.sharedMaterial = GetAdditiveMaterial("Nave_Cura_Onda", new Color(0.3f, 1.6f, 0.6f, 0.5f));
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            PointLight(t, at + Vector3.up * 2f, new Color(0.4f, 1f, 0.55f), 1.8f, 7f);
+
+            var zone = new GameObject("Area_Regeneracao").AddComponent<HealZone>();
+            zone.transform.SetParent(t, false);
+            zone.transform.position = at;
+            AssignFloat(zone, "radius", 3.1f);
+            Assign(zone, "pulse", pulse.transform);
         }
 
         // ===================== Base de cada time =====================

@@ -191,7 +191,7 @@ namespace Rogue.UI
             {
                 KeyBindings.Entry e = all[i];
                 float x = i < perColumn ? 20f : 690f;
-                float y = -160f - (i % perColumn) * 44f;
+                float y = -160f - (i % perColumn) * 40f; // 11 linhas no mesmo espaço das 10 antigas
                 UiKit.Label(UiKit.Rect(c, "Acao_" + e.Id, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
                     new Vector2(x, y), new Vector2(380f, 40f)), "Texto", e.Label, 19, theme.textColor, TextAnchor.MiddleLeft, theme, true);
                 string id = e.Id;

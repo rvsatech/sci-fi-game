@@ -61,6 +61,7 @@ namespace Rogue.Gameplay
                 float damage = cfg.damageSteps > 0
                     ? cfg.maxDamage * Mathf.Max(0f, 1f - cfg.damageStepLoss * Mathf.Min(cfg.damageSteps - 1, Mathf.FloorToInt(k * cfg.damageSteps)))
                     : Mathf.Lerp(cfg.maxDamage, cfg.minDamage, k);
+                if (target is PlayerHealth playerHit) playerHit.MarkDamageSource(center);
                 target.TakeDamage(damage, HitZoneKind.Body);
 
                 // Acertou outro (bot, barreira): número de dano e hitmarker como um tiro. Em si mesmo: só a tela vermelha.

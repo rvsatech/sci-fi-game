@@ -85,6 +85,7 @@ namespace Rogue.UI
             BuildAbilities();
             BuildWeapon();
             BuildCenter();
+            BuildAlerts();
             BuildKillFeed();
             BuildPause();
             RefreshKeys();
@@ -116,52 +117,236 @@ namespace Rogue.UI
                 new Vector2(-16f, 0f), new Vector2(-90f, 0f)), "Texto", "", 21, theme.nonHumanColor, TextAnchor.MiddleRight, true);
             SetScore(0, 0);
 
-            // Modo de jogo (Coleta de Orbes): meta embaixo do placar e aviso grande no alto da tela.
-            objective = Small(UiKit.Rect(top, "Objetivo", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -6f), new Vector2(700f, 30f)), "Texto", "", 20, theme.gravicoinColor, TextAnchor.MiddleCenter, true);
-            matchBanner = Small(UiKit.Rect(canvas.transform, "Aviso_Partida", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0f, -130f), new Vector2(1200f, 70f)), "Texto", "", 40, Color.white, TextAnchor.MiddleCenter, true);
+            // Modo de jogo (Coleta de Orbes): faixa da meta embaixo do placar e aviso grande com fundo escuro.
+            RectTransform strip = UiKit.Rect(top, "Objetivo", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -4f), new Vector2(640f, 34f));
+            objectiveBack = strip.gameObject.AddComponent<Image>();
+            objectiveBack.color = DarkPanel(0.85f);
+            objectiveBack.raycastTarget = false;
+            objective = Small(UiKit.Rect(strip, "Texto", Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero),
+                "Texto", "", 21, theme.accent, TextAnchor.MiddleCenter, true);
+            strip.gameObject.SetActive(false);
+
+            RectTransform banner = UiKit.Rect(canvas.transform, "Aviso_Partida", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(760f, 84f));
+            bannerBack = banner.gameObject.AddComponent<Image>();
+            bannerBack.color = DarkPanel(0.9f);
+            bannerBack.raycastTarget = false;
+            matchBanner = Small(UiKit.Rect(banner, "Texto", Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero),
+                "Texto", "", 44, Color.white, TextAnchor.MiddleCenter, true);
+            bannerRoot = banner;
+            banner.gameObject.SetActive(false);
+        }
+
+        /// <summary>Placar do topo (o modo de jogo atualiza).</summary>
+        public void SetScore(int humans, int nonHumans)
+        {
+            scoreHumans.text = $"HUM  <size=30>{humans}</size>";
+            scoreNonHumans.text = $"<size=30>{nonHumans}</size>  N-HUM";
         }
 
         private Text objective, matchBanner;
+        private Image objectiveBack, bannerBack;
+        private RectTransform bannerRoot;
         private int seenMatchVersion = -1;
+        private int lastTick = -1;
+        private int lastTimerTick = -1;
 
-        /// <summary>Placar, meta e avisos do modo de jogo (se a cena tiver um).</summary>
+        /// <summary>Placar, meta, contagem (com tique a cada segundo) e avisos do modo de jogo.</summary>
         private void UpdateMatch()
         {
             if (objective == null) return;
-            if (!MatchState.Active)
+            bool active = MatchState.Active;
+            if (objective.transform.parent.gameObject.activeSelf != active) objective.transform.parent.gameObject.SetActive(active);
+            if (!active)
             {
-                if (objective.text.Length > 0) { objective.text = ""; matchBanner.text = ""; }
+                if (bannerRoot.gameObject.activeSelf) bannerRoot.gameObject.SetActive(false);
                 return;
             }
             if (MatchState.Version != seenMatchVersion)
             {
                 seenMatchVersion = MatchState.Version;
                 SetScore(MatchState.HumanScore, MatchState.NonHumanScore);
-                objective.text = $"COLETA DE ORBES  ·  META {MatchState.Goal}  ·  VOCÊ CARREGA {MatchState.PlayerCarry}";
+                objective.text = $"META {MatchState.Goal} ORBES  ·  VOCÊ LEVA {MatchState.PlayerCarry}  ·  NO REATOR {MatchState.OrbsLeft}";
             }
+
+            string text = "";
+            Color color = Color.white;
+            float scale = 1f;
             if (MatchState.Countdown >= 0f)
             {
-                matchBanner.text = $"{(MatchState.CountdownHumans ? "HUMANOS" : "NÃO-HUMANOS")} VENCEM EM {Mathf.CeilToInt(MatchState.Countdown)}";
-                matchBanner.color = MatchState.CountdownHumans ? theme.humanColor : theme.nonHumanColor;
+                int seconds = Mathf.CeilToInt(MatchState.Countdown);
+                bool humans = MatchState.CountdownHumans;
+                text = $"{(humans ? "HUMANOS" : "NÃO-HUMANOS")} VENCEM EM  {seconds}";
+                color = humans ? theme.humanColor : theme.nonHumanColor;
+                // Tique a cada segundo (mais forte nos últimos 5) e o texto "bate".
+                if (seconds != lastTick)
+                {
+                    lastTick = seconds;
+                    UiKit.Play(seconds <= 5 ? theme.confirm : theme.click, seconds <= 5 ? 0.9f : 0.6f);
+                }
+                float frac = MatchState.Countdown - Mathf.Floor(MatchState.Countdown);
+                scale = 1f + 0.12f * Mathf.Clamp01((frac - 0.75f) * 4f);
             }
-            else if (Time.time < MatchState.BannerUntil)
+            else
             {
-                matchBanner.text = MatchState.Banner;
-                matchBanner.color = Color.white;
+                lastTick = -1;
+                if (Time.time < MatchState.BannerUntil)
+                {
+                    text = MatchState.Banner;
+                    color = MatchState.Banner.Contains("HUMANOS") && !MatchState.Banner.Contains("NÃO") ? theme.humanColor
+                        : MatchState.Banner.Contains("NÃO-HUMANOS") ? theme.nonHumanColor : theme.accent;
+                }
             }
-            else if (matchBanner.text.Length > 0)
+            bool show = text.Length > 0;
+            if (bannerRoot.gameObject.activeSelf != show) bannerRoot.gameObject.SetActive(show);
+            if (show)
             {
-                matchBanner.text = "";
+                matchBanner.text = text;
+                matchBanner.color = color;
+                bannerBack.color = Color.Lerp(DarkPanel(0.9f), new Color(color.r * 0.3f, color.g * 0.3f, color.b * 0.3f, 0.92f), 0.5f);
+                bannerRoot.localScale = Vector3.one * scale;
             }
         }
 
-        /// <summary>Placar (o modo de jogo vai chamar quando existir).</summary>
-        public void SetScore(int humans, int nonHumans)
+        // ===================== Alertas: vida baixa, radar de dano, ação e regeneração =====================
+
+        private Image lowHealth;
+        private float damageFlash;
+        private readonly List<(RectTransform pivot, Image arc, Vector3 source, float time)> damageArcs =
+            new List<(RectTransform, Image, Vector3, float)>();
+        private Text actionPrompt, healingText;
+        private Image actionBar;
+        private bool healthHooked;
+
+        private void BuildAlerts()
         {
-            scoreHumans.text = $"HUM  <size=30>{humans}</size>";
-            scoreNonHumans.text = $"<size=30>{nonHumans}</size>  N-HUM";
+            // Borda vermelha na tela (vida baixa pulsando + clarão rápido ao levar dano).
+            RectTransform vignette = UiKit.Fill(canvas.transform, "Vida_Baixa");
+            lowHealth = vignette.gameObject.AddComponent<Image>();
+            lowHealth.sprite = MakeVignette();
+            lowHealth.color = new Color(1f, 0.1f, 0.08f, 0f);
+            lowHealth.raycastTarget = false;
+            vignette.SetAsFirstSibling();
+
+            // Radar de dano: arcos em volta da mira apontando de onde veio o tiro/golpe.
+            Sprite arcSprite = MakeArc();
+            for (int i = 0; i < 6; i++)
+            {
+                RectTransform pivot = UiKit.Rect(canvas.transform, "Radar_Dano", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+                Image arc = UiKit.Icon(pivot, "Arco", arcSprite, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 150f),
+                    new Vector2(256f, 64f));
+                arc.color = new Color(1f, 0.2f, 0.15f, 0f);
+                arc.raycastTarget = false;
+                damageArcs.Add((pivot, arc, Vector3.zero, -99f));
+            }
+
+            // "[F] SEGURE PARA PEGAR" com barra de progresso (embaixo da mira).
+            actionPrompt = Small(UiKit.Rect(canvas.transform, "Acao", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -70f), new Vector2(700f, 34f)), "Texto", "", 24, theme.accent, TextAnchor.MiddleCenter, true);
+            RectTransform barBack = UiKit.Rect(actionPrompt.transform, "Barra", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -4f), new Vector2(240f, 10f));
+            barBack.gameObject.AddComponent<Image>().color = DarkPanel(0.85f);
+            actionBar = UiKit.Rect(barBack, "Cheio", Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero)
+                .gameObject.AddComponent<Image>();
+            actionBar.color = theme.accent;
+
+            healingText = Small(UiKit.Rect(canvas.transform, "Regenerando", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 128f), new Vector2(500f, 30f)), "Texto", "+ REGENERANDO", 22, theme.healthHigh, TextAnchor.MiddleCenter, true);
+            healingText.gameObject.SetActive(false);
+        }
+
+        private void UpdateAlerts()
+        {
+            if (lowHealth == null || health == null) return;
+            if (!healthHooked)
+            {
+                healthHooked = true;
+                health.Damaged += _ => damageFlash = 1f;
+                health.DamagedFrom += ShowDamageFrom;
+            }
+
+            // Vida baixa (abaixo de 35%): borda vermelha pulsando, mais forte quanto menos vida.
+            float fraction = health.Max > 0f ? health.Current / health.Max : 1f;
+            float low = Mathf.Clamp01((0.35f - fraction) / 0.35f);
+            float pulse = low > 0f ? 0.55f + 0.45f * Mathf.Sin(Time.time * Mathf.Lerp(4f, 9f, low)) : 0f;
+            damageFlash = Mathf.MoveTowards(damageFlash, 0f, Time.deltaTime * 3f);
+            lowHealth.color = new Color(1f, 0.1f, 0.08f, Mathf.Clamp01(low * 0.75f * pulse + damageFlash * 0.35f));
+
+            // Radar de dano.
+            Camera cam = Camera.main;
+            for (int i = 0; i < damageArcs.Count; i++)
+            {
+                var d = damageArcs[i];
+                float age = Time.time - d.time;
+                float alpha = age < 1.6f ? 1f - Mathf.Clamp01((age - 0.6f) / 1f) : 0f;
+                d.arc.color = new Color(1f, 0.22f, 0.16f, alpha * 0.95f);
+                if (alpha <= 0f || cam == null) continue;
+                Vector3 to = d.source - health.transform.position; to.y = 0f;
+                Vector3 fwd = cam.transform.forward; fwd.y = 0f;
+                if (to.sqrMagnitude < 0.01f || fwd.sqrMagnitude < 0.0001f) continue;
+                float angle = Vector3.SignedAngle(fwd, to, Vector3.up);
+                d.pivot.localRotation = Quaternion.Euler(0f, 0f, -angle);
+            }
+
+            // Ação do modo (pegar orbe) e regeneração.
+            string prompt = MatchState.Active ? MatchState.Prompt : "";
+            if (actionPrompt.text != prompt) actionPrompt.text = prompt;
+            actionBar.transform.parent.gameObject.SetActive(prompt.Length > 0 && MatchState.PickProgress > 0f);
+            actionBar.rectTransform.anchorMax = new Vector2(MatchState.PickProgress, 1f);
+            if (healingText.gameObject.activeSelf != HealZone.PlayerHealing) healingText.gameObject.SetActive(HealZone.PlayerHealing);
+        }
+
+        private void ShowDamageFrom(Vector3 source)
+        {
+            // Reaproveita o arco mais antigo (ou o que já aponta quase para o mesmo lugar).
+            int pick = 0;
+            float oldest = float.MaxValue;
+            for (int i = 0; i < damageArcs.Count; i++)
+            {
+                var d = damageArcs[i];
+                if (Time.time - d.time < 1.6f && (d.source - source).sqrMagnitude < 4f) { pick = i; break; }
+                if (d.time < oldest) { oldest = d.time; pick = i; }
+            }
+            var a = damageArcs[pick];
+            damageArcs[pick] = (a.pivot, a.arc, source, Time.time);
+        }
+
+        /// <summary>Borda vermelha: transparente no meio, forte nos cantos.</summary>
+        private static Sprite MakeVignette()
+        {
+            const int size = 128;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x + 0.5f) / size * 2f - 1f, dy = (y + 0.5f) / size * 2f - 1f;
+                    float d = Mathf.Sqrt(dx * dx * 0.8f + dy * dy * 1.1f);
+                    float a = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1.15f, d));
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        }
+
+        /// <summary>Arco do radar: pedaço de anel (raio 150 px em volta da mira), mais forte no meio.</summary>
+        private static Sprite MakeArc()
+        {
+            const int w = 256, h = 64;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var center = new Vector2(w * 0.5f, h * 0.5f - 150f);
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    Vector2 p = new Vector2(x + 0.5f, y + 0.5f) - center;
+                    float ring = 1f - Mathf.Clamp01(Mathf.Abs(p.magnitude - 150f) / 9f);
+                    float ang = Mathf.Abs(Mathf.Atan2(p.x, p.y) * Mathf.Rad2Deg);
+                    float spread = 1f - Mathf.Clamp01((ang - 14f) / 16f);
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, ring * spread));
+                }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f));
         }
 
         private void BuildPlayer()
@@ -500,6 +685,7 @@ namespace Rogue.UI
 
             UpdateTimer();
             UpdateMatch();
+            UpdateAlerts();
             UpdatePlayer();
             UpdateWeapon();
             UpdateAbilities();
@@ -511,6 +697,8 @@ namespace Rogue.UI
         {
             float left = Mathf.Max(0f, matchSeconds - (Time.time - startTime));
             timer.text = $"{Mathf.FloorToInt(left / 60f):00}:{Mathf.FloorToInt(left % 60f):00}";
+            int whole = Mathf.CeilToInt(left);
+            if (left > 0f && left <= 10f && whole != lastTimerTick) { lastTimerTick = whole; UiKit.Play(theme.click, 0.7f); }
             timer.color = left < 30f ? Color.Lerp(Color.white, theme.nonHumanColor, 0.5f + 0.5f * Mathf.Sin(Time.time * 6f)) : Color.white;
         }
 

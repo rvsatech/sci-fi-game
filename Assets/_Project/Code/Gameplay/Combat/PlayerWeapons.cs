@@ -442,9 +442,10 @@ namespace Rogue.Gameplay
             // Pool: reaproveita os rastros de tiro em vez de criar e destruir (performance).
             tracerPool = new ObjectPool<LineRenderer>(
                 CreateTracer,
-                line => line.gameObject.SetActive(true),
-                line => line.gameObject.SetActive(false),
-                line => Destroy(line.gameObject),
+                line => { if (line != null) line.gameObject.SetActive(true); },
+                line => { if (line != null) line.gameObject.SetActive(false); },
+                // Ao parar o Play o Unity limpa a lista depois de já ter apagado os objetos da cena: confere antes.
+                line => { if (line != null) Destroy(line.gameObject); },
                 collectionCheck: false,
                 defaultCapacity: 16,
                 maxSize: 64);
@@ -1281,6 +1282,7 @@ namespace Rogue.Gameplay
             info.Damage = amount;
             info.Target = target as Component;
 
+            if (target is PlayerHealth playerHit) playerHit.MarkDamageSource(motor.transform.position + Vector3.up * 1.4f);
             target.TakeDamage(amount, zone);
             info.Killed = !target.IsAlive;
 

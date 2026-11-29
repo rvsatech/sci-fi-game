@@ -30,6 +30,12 @@ namespace Rogue.Gameplay
         public event Action<float> Healed;
         public event Action Died;
 
+        /// <summary>De onde veio o último dano (para o radar de dano do HUD).</summary>
+        public event Action<Vector3> DamagedFrom;
+
+        /// <summary>Quem causa dano chama isto ANTES do TakeDamage, com a posição de onde veio o golpe/tiro.</summary>
+        public void MarkDamageSource(Vector3 position) => DamagedFrom?.Invoke(position);
+
         private void Awake()
         {
             Current = maxHealth;

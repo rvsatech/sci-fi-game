@@ -887,6 +887,9 @@ namespace Rogue.Gameplay
         /// Começa uma animação de uma vez só (trecho from..to), se ela existir no modelo.
         /// anySpeed: toca mesmo andando. crouchGrace: segundos em que vale mesmo agachado (o motor levanta logo depois).
         /// </summary>
+        /// <summary>Abaixa para pegar algo do chão (orbe): pose agachada por alguns segundos (parado).</summary>
+        public void PlayCrouchPickup(float seconds) => StartOneShot(crouchIdleClip, 0f, seconds, 1f, false, seconds);
+
         private void StartOneShot(string clip, float from, float to, float clipSpeed, bool anySpeed, float crouchGrace)
         {
             if (!HasClip(clip)) return;

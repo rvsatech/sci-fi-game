@@ -1,6 +1,6 @@
 {
   "name": "Rogue.GameModes",
   "rootNamespace": "Rogue.GameModes",
-  "references": ["Rogue.Core", "Rogue.Gameplay"],
+  "references": ["Rogue.Core", "Rogue.Gameplay", "Unity.InputSystem"],
   "autoReferenced": true
 }

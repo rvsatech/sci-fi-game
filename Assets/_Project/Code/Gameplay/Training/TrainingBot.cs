@@ -299,7 +299,11 @@ namespace Rogue.Gameplay
                     bool blocked = playerWeapons != null &&
                                    playerWeapons.TryBlockAttack(transform.position, hit.point, true, attackDamage, out clash);
                     if (blocked) end = clash;
-                    else health.TakeDamage(attackDamage, HitZone.KindOf(hit.collider));
+                    else
+                    {
+                        health.MarkDamageSource(from);
+                        health.TakeDamage(attackDamage, HitZone.KindOf(hit.collider));
+                    }
                 }
             }
 
@@ -337,6 +341,7 @@ namespace Rogue.Gameplay
                 return;
             }
 
+            player.MarkDamageSource(transform.position + Vector3.up * 1.2f);
             player.TakeDamage(attackDamage, HitZoneKind.Chest);
             PlaySound(hitSounds);
         }

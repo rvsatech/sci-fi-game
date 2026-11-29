@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Rogue.Gameplay;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Rogue.GameModes
 {
@@ -18,13 +19,19 @@ namespace Rogue.GameModes
         public static string Banner = "";
         public static float BannerUntil;
         public static int Version; // muda a cada alteração (o HUD só redesenha quando muda)
+        /// <summary>Texto de ação perto de um orbe ("[F] SEGURE PARA PEGAR") e o progresso (0..1).</summary>
+        public static string Prompt = "";
+        public static float PickProgress;
+        /// <summary>Orbes que ainda podem sair do reator (limite total da partida).</summary>
+        public static int OrbsLeft;
         public static void Touch() => Version++;
     }
 
     /// <summary>
     /// COLETA DE ORBES (3 contra 3, estilo "pegar gemas"):
-    /// - O reator no centro solta um orbe de energia a cada spawnInterval segundos.
-    /// - Encostou, pegou. O placar do time é a soma dos orbes que os jogadores dele carregam.
+    /// - O reator no centro solta um orbe amarelo a cada spawnInterval segundos, até o limite da partida
+    ///   (totalOrbCap = 30: uns 5 por jogador; orbes no chão + carregados nunca passam disso).
+    /// - Para pegar: chegue perto e SEGURE F por 1 s (o personagem abaixa e pega). O placar do time é a soma dos orbes que os jogadores dele carregam.
     /// - Um time com goal orbes (e mais que o outro) começa uma contagem de holdTime s; se segurar até o fim, vence.
     ///   Se cair abaixo da meta (ou o outro empatar), a contagem para.
     /// - Quem é derrubado solta todos os orbes no chão (o outro time pode pegar) e renasce na base.
@@ -39,9 +46,11 @@ namespace Rogue.GameModes
         [SerializeField] private int maxOrbsOnField = 20;
         [SerializeField] private int goal = 10;
         [SerializeField] private float holdTime = 15f;
-        [SerializeField] private float pickupRadius = 1.3f;
+        [SerializeField] private float pickupRadius = 1.8f;
+        [SerializeField] private int totalOrbCap = 30;
+        [SerializeField] private float holdToPick = 1f;
         [SerializeField] private Material orbMaterial;
-        [SerializeField] private Color orbColor = new Color(0.66f, 0.55f, 1f);
+        [SerializeField] private Color orbColor = new Color(1f, 0.82f, 0.25f);
         [SerializeField] private AudioClip spawnSound;
         [SerializeField] private AudioClip pickupSound;
         [SerializeField] private AudioClip winSound;
@@ -61,6 +70,11 @@ namespace Rogue.GameModes
         private bool roundOver;
         private float restartAt;
         private AudioSource audioSource;
+        private InputAction interact;
+        private CharacterModelAnimator bodyAnimator;
+        private Orb picking;
+        private float pickTimer;
+        private float nextCrouch;
 
         private void Awake()
         {
@@ -76,17 +90,35 @@ namespace Rogue.GameModes
             ResetRound();
         }
 
-        private void OnDisable() => MatchState.Active = false;
+        private void OnDisable()
+        {
+            MatchState.Active = false;
+            MatchState.Prompt = "";
+            KeyBindings.Changed -= BindInteract;
+            interact?.Disable();
+        }
+
+        private void BindInteract()
+        {
+            interact?.Disable();
+            interact?.Dispose();
+            interact = new InputAction("Pegar", InputActionType.Button, KeyBindings.Path("Interact"));
+            interact.Enable();
+        }
 
         private void Start()
         {
             player = FindAnyObjectByType<PlayerHealth>();
+            bodyAnimator = FindAnyObjectByType<CharacterModelAnimator>();
+            BindInteract();
+            KeyBindings.Changed += BindInteract;
             if (player != null) player.Damaged += OnPlayerDamaged;
         }
 
         private void OnDestroy()
         {
             if (player != null) player.Damaged -= OnPlayerDamaged;
+            interact?.Dispose();
         }
 
         private void ResetRound()
@@ -113,7 +145,7 @@ namespace Rogue.GameModes
             if (reactor != null && Time.time >= nextSpawn)
             {
                 nextSpawn = Time.time + spawnInterval;
-                if (orbs.Count < maxOrbsOnField)
+                if (orbs.Count < maxOrbsOnField && orbs.Count + MatchState.PlayerCarry < totalOrbCap - MatchState.NonHumanScore)
                 {
                     // Sai do reator em arco e cai num ponto em volta dele (em cima da plataforma).
                     Vector2 r = Random.insideUnitCircle.normalized * Random.Range(1.6f, 3.2f);
@@ -166,23 +198,58 @@ namespace Rogue.GameModes
             }
         }
 
+        /// <summary>Segurando F perto de um orbe por holdToPick s: o personagem abaixa e pega (soltou/afastou = cancela).</summary>
         private void CollectNearPlayer()
         {
-            if (player == null || !player.IsAlive) return;
-            Vector3 p = player.transform.position + Vector3.up * 0.8f;
-            for (int i = orbs.Count - 1; i >= 0; i--)
+            string prompt = "";
+            Orb nearest = null;
+            if (player != null && player.IsAlive)
             {
-                Orb o = orbs[i];
-                if (o.t == null) { orbs.RemoveAt(i); continue; }
-                if (Time.time - o.born < o.flight) continue; // ainda voando
-                if ((o.t.position - p).sqrMagnitude > pickupRadius * pickupRadius) continue;
-                if (pickupFx != null) AssetFx.Spawn(pickupFx, o.t.position, Quaternion.identity, 0.5f, 1.5f);
-                Destroy(o.t.gameObject);
-                orbs.RemoveAt(i);
-                MatchState.PlayerCarry++;
-                Play(pickupSound, 0.8f);
-                MatchState.Touch();
+                Vector3 p = player.transform.position + Vector3.up * 0.5f;
+                float best = pickupRadius * pickupRadius;
+                for (int i = orbs.Count - 1; i >= 0; i--)
+                {
+                    Orb o = orbs[i];
+                    if (o.t == null) { orbs.RemoveAt(i); continue; }
+                    if (Time.time - o.born < o.flight) continue; // ainda voando
+                    float d = (o.t.position - p).sqrMagnitude;
+                    if (d < best) { best = d; nearest = o; }
+                }
             }
+
+            bool holding = nearest != null && interact != null && interact.IsPressed() && !PlayerInputReader.MenuOpen;
+            if (!holding || nearest != picking)
+            {
+                pickTimer = 0f;
+                picking = holding ? nearest : null;
+            }
+            if (nearest != null)
+                prompt = $"[{KeyBindings.DisplayId("Interact")}] SEGURE PARA PEGAR O ORBE";
+
+            if (holding)
+            {
+                pickTimer += Time.deltaTime;
+                if (Time.time >= nextCrouch && bodyAnimator != null)
+                {
+                    bodyAnimator.PlayCrouchPickup(0.6f); // abaixa (renova enquanto segura)
+                    nextCrouch = Time.time + 0.5f;
+                }
+                if (pickTimer >= holdToPick)
+                {
+                    if (pickupFx != null) AssetFx.Spawn(pickupFx, nearest.t.position, Quaternion.identity, 0.5f, 1.5f);
+                    Destroy(nearest.t.gameObject);
+                    orbs.Remove(nearest);
+                    MatchState.PlayerCarry++;
+                    Play(pickupSound, 0.8f);
+                    pickTimer = 0f;
+                    picking = null;
+                    MatchState.Touch();
+                }
+            }
+
+            MatchState.Prompt = prompt;
+            MatchState.PickProgress = holding ? Mathf.Clamp01(pickTimer / holdToPick) : 0f;
+            MatchState.OrbsLeft = Mathf.Max(0, totalOrbCap - orbs.Count - MatchState.PlayerCarry - MatchState.NonHumanScore);
         }
 
         /// <summary>Derrubado (a vida chegou no mínimo): solta os orbes e renasce na base com a vida cheia.</summary>
