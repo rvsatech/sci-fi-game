@@ -96,6 +96,7 @@ namespace Rogue.Gameplay
                 default: SimulateLocomotion(frame, dt); break;
             }
 
+            if (state.Mode != MotorMode.Locomotion) state.Launched = false; // agarrou parede/beirada: acabou o voo
             state.Id = ResolveStateId();
             CurrentPosition = transform.position;
         }
@@ -133,6 +134,7 @@ namespace Rogue.Gameplay
         private void OnLanded()
         {
             state.LandedFromJump = state.JumpedSinceGrounded;
+            state.Launched = false;
             state.TimeSinceLanded = 0f;
             state.JumpedSinceGrounded = false;
             state.HasLastWall = false; // pode usar a mesma parede de novo

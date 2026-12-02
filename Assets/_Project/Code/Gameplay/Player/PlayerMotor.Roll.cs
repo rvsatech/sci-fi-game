@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Rogue.Gameplay
 {
     /// <summary>
-    /// Cambalhota (Alt): rola para a direção das teclas (8 direções, relativo à câmera).
+    /// Cambalhota (Shift): rola para a direção das teclas (8 direções, relativo à câmera).
     /// Sem tecla: rola para onde estava indo (ou para frente da câmera, se parado).
     /// O corpo vira para a direção da cambalhota durante ela (o visual cuida disso).
     /// Passa agachado (cabe embaixo de obstáculos baixos). Não atira rolando.
@@ -42,6 +42,22 @@ namespace Rogue.Gameplay
 
         private void SimulateRoll(in PlayerInputFrame frame, float dt)
         {
+            // Shift também é a tecla da parede: Shift + Espaço perto de uma parede sai da cambalhota direto
+            // para a corrida na parede (sem esperar a cambalhota acabar).
+            if (config.wallRunEnabled && frame.WallRunHeld && state.JumpBufferTimer > 0f && state.WallRunCooldown <= 0f &&
+                state.WallRunAirTime < config.wallRunDuration)
+            {
+                Vector3 current = Flat(state.Velocity);
+                if (TryFindRunnableWall(frame, current, WishDirection(frame), out RaycastHit wallHit, out Vector3 runDirection))
+                {
+                    EndRoll(false);
+                    state.ActionLockTimer = 0f;
+                    StartWallRun(wallHit, current, runDirection);
+                    SimulateWallRun(frame, dt);
+                    return;
+                }
+            }
+
             // Pulo cancela o fim da cambalhota (Shift + Espaço perto de parede = corre na parede).
             if (state.JumpBufferTimer > 0f && state.Grounded && state.RollTimer >= config.rollJumpCancelTime)
             {
@@ -127,7 +143,7 @@ namespace Rogue.Gameplay
         {
             state.Mode = MotorMode.Locomotion;
             state.RollCooldown = cooldown ? config.rollCooldown : 0f;
-            // Continua agachado; no próximo tick levanta sozinho se houver espaço e não estiver segurando Shift.
+            // Continua agachado; no próximo tick levanta sozinho se houver espaço e não estiver segurando Ctrl.
         }
     }
 }

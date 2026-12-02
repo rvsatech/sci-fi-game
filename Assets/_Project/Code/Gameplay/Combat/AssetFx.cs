@@ -28,7 +28,23 @@ namespace Rogue.Gameplay
             if (lifetime > 0f) Object.Destroy(instance, lifetime);
             return instance;
         }
-    
+
+        /// <summary>
+        /// Desliga a tremida de câmera que alguns efeitos do Cartoon FX trazem ligada (CFXR_Effect.cameraShake).
+        /// Por reflexão: o Cartoon FX é da Asset Store e não vai para o git, então o código não pode depender dele.
+        /// </summary>
+        public static void DisableCameraShake(GameObject instance)
+        {
+            if (instance == null) return;
+            foreach (MonoBehaviour behaviour in instance.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (behaviour == null || behaviour.GetType().Name != "CFXR_Effect") continue;
+                var shakeField = behaviour.GetType().GetField("cameraShake");
+                object shake = shakeField?.GetValue(behaviour);
+                shake?.GetType().GetField("enabled")?.SetValue(shake, false);
+            }
+        }
+
         /// <summary>
         /// Pinta um efeito pronto numa cor só (mantém a transparência de cada partícula): cor inicial = cor pedida
         /// e a cor ao longo da vida vira branca (só a transparência continua valendo). Luzes também.

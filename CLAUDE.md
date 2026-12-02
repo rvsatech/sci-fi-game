@@ -21,8 +21,8 @@
 - Menus: **Sci-Fi → 1. Configurar assets importados** (materiais, Humanoid, Animator) e **Sci-Fi → 2. Montar cena de teste visual** (`Scenes/TesteVisual.unity`).
 
 ## Controles do teste (CP1)
-- WASD · Espaço pulo · Alt cambalhota · C (correndo) slide · Shift agacha · botão direito mira · esquerdo atira
-- 1-4/rodinha troca arma (pistola, submetralhadora, fuzil, escopeta — Kenney Blaster Kit) · E explosão · T troca roupa
+- WASD · Espaço pulo · Shift cambalhota (Shift + Espaço perto da parede = correr na parede) · C (correndo) slide · Ctrl agacha · botão direito mira · esquerdo atira
+- 1-4/rodinha troca arma (pistola, submetralhadora, fuzil, escopeta — Kenney Blaster Kit) · E mina de impulso (E de novo explode, sem dano, arremessa) · T troca roupa
 - Roupas: texturas geradas em `Assets/_Project/Art/Characters` (traje colado sobre o corpo da Quaternius; cabeça original).
 
 ## Mecânica (vinda do protótipo rogue-agents-mecanic)

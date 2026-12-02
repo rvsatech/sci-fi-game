@@ -22,7 +22,7 @@ MonoBehaviour:
   noWallRunMask:
     serializedVersion: 2
     m_Bits: 2048
-  runSpeed: 6.46
+  runSpeed: 7.1
   groundAcceleration: 80
   groundDeceleration: 80
   groundStickForce: 2
@@ -40,7 +40,7 @@ MonoBehaviour:
   airMaxSpeedFactor: 1.1
   standHeight: 1.8
   crouchHeight: 1.1
-  crouchSpeed: 3.3
+  crouchSpeed: 3.63
   heightChangeSpeed: 8
   proneHeight: 0.7
   proneSpeed: 0
@@ -96,4 +96,4 @@ MonoBehaviour:
   climbForwardSpeed: 3.2
   mantleSpeedMultiplier: 1.6
   ledgeRegrabCooldown: 0.4
-  defaultsVersion: 13
+  defaultsVersion: 16

@@ -122,9 +122,10 @@ namespace Rogue.EditorTools
                 movementConfig.actionLockTime = 0.35f;
                 movementConfig.vaultLowTime = 0.75f;
                 movementConfig.vaultHighTime = 0.85f;
-                // +10% de velocidade (correr e agachado). O resto (slide, parede, pulo) vem da corrida.
-                movementConfig.runSpeed = 6.46f;             // antes 5,87
-                movementConfig.crouchSpeed = 3.3f;           // antes 3
+                // Jogo rápido: correr e agachado bem mais rápidos. O resto (slide, parede, pulo) vem da corrida.
+                // Mudar aqui E no ConfigUpgrades (senão remontar o mapa volta o valor antigo).
+                movementConfig.runSpeed = ConfigUpgrades.SciFiRunSpeed;   // antes 6,46
+                movementConfig.crouchSpeed = ConfigUpgrades.SciFiCrouchSpeed; // antes 3,3
             }
             ConfigUpgrades.UpgradeCamera(cameraConfig);
             if (sciFi)

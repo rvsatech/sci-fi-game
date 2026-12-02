@@ -117,7 +117,7 @@ namespace Rogue.UI
                 new Vector2(-16f, 0f), new Vector2(-90f, 0f)), "Texto", "", 21, theme.nonHumanColor, TextAnchor.MiddleRight, true);
             SetScore(0, 0);
 
-            // Modo de jogo (Coleta de Orbes): faixa da meta embaixo do placar e aviso grande com fundo escuro.
+            // Modo de jogo (Knockout): faixa do round/vivos embaixo do placar e aviso grande com fundo escuro.
             RectTransform strip = UiKit.Rect(top, "Objetivo", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 1f),
                 new Vector2(0f, -4f), new Vector2(640f, 34f));
             objectiveBack = strip.gameObject.AddComponent<Image>();
@@ -167,7 +167,9 @@ namespace Rogue.UI
             {
                 seenMatchVersion = MatchState.Version;
                 SetScore(MatchState.HumanScore, MatchState.NonHumanScore);
-                objective.text = $"META {MatchState.Goal} ORBES  ·  VOCÊ LEVA {MatchState.PlayerCarry}  ·  NO REATOR {MatchState.OrbsLeft}";
+                string round = MatchState.Tiebreaker ? "ROUND 4 · DESEMPATE" : $"ROUND {MatchState.Round}/{MatchState.RoundsTotal}";
+                objective.text = $"{round}  ·  DE PÉ  {MatchState.HumansAlive}/{MatchState.HumansTotal}  x  " +
+                    $"{MatchState.NonHumansAlive}/{MatchState.NonHumansTotal}";
             }
 
             string text = "";
@@ -176,9 +178,8 @@ namespace Rogue.UI
             if (MatchState.Countdown >= 0f)
             {
                 int seconds = Mathf.CeilToInt(MatchState.Countdown);
-                bool humans = MatchState.CountdownHumans;
-                text = $"{(humans ? "HUMANOS" : "NÃO-HUMANOS")} VENCEM EM  {seconds}";
-                color = humans ? theme.humanColor : theme.nonHumanColor;
+                text = $"{MatchState.CountdownLabel}{seconds}";
+                color = theme.accent;
                 // Tique a cada segundo (mais forte nos últimos 5) e o texto "bate".
                 if (seconds != lastTick)
                 {
@@ -290,7 +291,7 @@ namespace Rogue.UI
                 d.pivot.localRotation = Quaternion.Euler(0f, 0f, -angle);
             }
 
-            // Ação do modo (pegar orbe) e regeneração.
+            // Ação do modo (texto "[tecla] ...", se houver) e regeneração.
             string prompt = MatchState.Active ? MatchState.Prompt : "";
             if (actionPrompt.text != prompt) actionPrompt.text = prompt;
             actionBar.transform.parent.gameObject.SetActive(prompt.Length > 0 && MatchState.PickProgress > 0f);
@@ -396,7 +397,7 @@ namespace Rogue.UI
 
         private void BuildAbilities()
         {
-            // 3 sabre · 4 kit médico · E barreira · G gadget — embaixo à ESQUERDA.
+            // 3 sabre · 4 kit médico · E mina de impulso · G gadget — embaixo à ESQUERDA.
             const float step = 100f;
             RectTransform bar = UiKit.Rect(canvas.transform, "Habilidades", new Vector2(0f, 0f), new Vector2(0f, 0f),
                 new Vector2(0f, 0f), new Vector2(28f, 20f), new Vector2(4 * step, 128f));
@@ -695,7 +696,9 @@ namespace Rogue.UI
 
         private void UpdateTimer()
         {
-            float left = Mathf.Max(0f, matchSeconds - (Time.time - startTime));
+            // Com modo de jogo ativo o relógio é o do round (Knockout); sem modo, o relógio da partida.
+            float left = MatchState.Active && MatchState.TimeLeft >= 0f ? MatchState.TimeLeft
+                : Mathf.Max(0f, matchSeconds - (Time.time - startTime));
             timer.text = $"{Mathf.FloorToInt(left / 60f):00}:{Mathf.FloorToInt(left % 60f):00}";
             int whole = Mathf.CeilToInt(left);
             if (left > 0f && left <= 10f && whole != lastTimerTick) { lastTimerTick = whole; UiKit.Play(theme.click, 0.7f); }
@@ -779,6 +782,17 @@ namespace Rogue.UI
                 bool items = b != null && b.config != null && (b.config.kind == WeaponKind.Throwable || b.config.kind == WeaponKind.Consumable);
                 a.count.text = items && !b.config.infiniteItems ? weapons.GetItemCount(a.slot).ToString() : "";
                 bool current = a.slot == weapons.CurrentSlot;
+
+                // Casa do E: mina de impulso (ícone da granada, contagem da espera; acesa = jogada, E explode).
+                ConcussionMine mine = ConcussionMine.Local;
+                if (i == 2 && mine != null)
+                {
+                    if (mine.Icon != null && a.icon.sprite != mine.Icon) { a.icon.sprite = mine.Icon; a.icon.enabled = true; }
+                    a.count.text = mine.CooldownLeft > 0f ? Mathf.CeilToInt(mine.CooldownLeft).ToString() : mine.Armed ? "E!" : "";
+                    a.icon.color = mine.CooldownLeft > 0f ? new Color(1f, 1f, 1f, 0.35f) : Color.white;
+                    current = mine.Armed;
+                }
+
                 Color fill = current ? theme.accent : theme.panelDark;
                 fill.a = current ? 0.9f : 0.7f;
                 a.frame.color = fill;

@@ -20,6 +20,12 @@ namespace Rogue.Gameplay
 
         /// <summary>F5 no campo de treino liga/desliga o ataque de todos os bots.</summary>
         public static bool AttacksEnabled = true;
+
+        /// <summary>Desligado (modo Knockout): bot derrubado fica caído até o próximo round.</summary>
+        public static bool AutoRespawn = true;
+
+        /// <summary>Ligado pelo modo de jogo entre rounds (contagem / fim de round): ninguém ataca.</summary>
+        public static bool Paused;
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -102,6 +108,12 @@ namespace Rogue.Gameplay
         private float deathTime;
         private float lastReactionTime = -999f;
 
+        // Arremesso (mina de impulso): voa e cai onde parar; caiu para fora do mapa = volta para casa.
+        private Vector3 homePosition;
+        private Vector3 launchVelocity;
+        private bool flying;
+        private const float LaunchGravity = 25f;
+
         public float Health { get; private set; }
         public float MaxHealth => botHealth;
         public float Height => height;
@@ -113,6 +125,7 @@ namespace Rogue.Gameplay
 
         private void Awake()
         {
+            homePosition = transform.position;
             Health = botHealth;
             var bodyRenderers = new List<Renderer>();
             foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
@@ -176,6 +189,9 @@ namespace Rogue.Gameplay
             Health = botHealth;
             firstDamageTime = -1f;
             LastTimeToKill = -1f;
+            transform.localScale = Vector3.one; // desfaz o "achatado" de quem morreu sem animação
+            flying = false;
+            transform.position = homePosition;   // round novo / F3: volta para o lugar dele
             SetColliders(true);
             PlayPose(0.05f);
         }
@@ -200,11 +216,47 @@ namespace Rogue.Gameplay
             Killed?.Invoke(this, LastTimeToKill);
         }
 
+        /// <summary>Joga o bot para o ar (mina de impulso). Sem dano.</summary>
+        public void Launch(Vector3 velocity)
+        {
+            launchVelocity = velocity;
+            flying = true;
+        }
+
+        private void UpdateFlight(float dt)
+        {
+            launchVelocity.y -= LaunchGravity * dt;
+            Vector3 from = transform.position + Vector3.up * 0.3f;
+            Vector3 step = launchVelocity * dt;
+            int mask = ~((hitColliders != null && hitColliders.Length > 0 && hitColliders[0] != null
+                ? 1 << hitColliders[0].gameObject.layer : 0) | (1 << 2));
+            if (Physics.Raycast(from, step.normalized, out RaycastHit hit, step.magnitude + 0.05f, mask, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.normal.y > 0.55f && launchVelocity.y <= 0f)
+                {
+                    transform.position = hit.point; // pousou
+                    flying = false;
+                    return;
+                }
+                // Bateu de lado/na cabeça: perde a velocidade nessa direção e continua caindo.
+                launchVelocity = Vector3.ProjectOnPlane(launchVelocity, hit.normal);
+                if (launchVelocity.y > 0f && hit.normal.y < -0.5f) launchVelocity.y = 0f;
+                step = launchVelocity * dt;
+            }
+            transform.position += step;
+            if (transform.position.y < homePosition.y - 20f) // caiu da nave
+            {
+                transform.position = homePosition;
+                flying = false;
+            }
+        }
+
         private void Update()
         {
+            if (flying) UpdateFlight(Time.deltaTime);
             if (!IsAlive)
             {
-                if (Time.time - deathTime >= respawnDelay)
+                if (AutoRespawn && Time.time - deathTime >= respawnDelay)
                 {
                     transform.localScale = Vector3.one;
                     ResetBot();
@@ -237,7 +289,7 @@ namespace Rogue.Gameplay
         private void UpdateAttack()
         {
             if (attack == BotAttack.None || !IsAlive || crouched) return;
-            if (!AttacksEnabled) { pendingSaberHit = -1f; return; }
+            if (!AttacksEnabled || Paused) { pendingSaberHit = -1f; return; }
             if (!FindPlayer()) return;
 
             if (pendingSaberHit > 0f && Time.time >= pendingSaberHit)

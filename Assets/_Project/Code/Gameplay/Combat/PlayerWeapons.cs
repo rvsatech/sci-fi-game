@@ -64,6 +64,7 @@ namespace Rogue.Gameplay
         /// <summary>Posição da faca (tecla 3) e da parede de gelo (tecla E) na lista.</summary>
         public const int KnifeSlot = 2;
         public const int IceWallSlot = 3;
+        public const int FragSlot = 7;
 
         [SerializeField] private PlayerMotor motor;
         [SerializeField] private Camera aimCamera;
@@ -429,6 +430,8 @@ namespace Rogue.Gameplay
         {
             slots = new[] { primary, secondary, melee, gadget, sniper, medkit, shotgun, frag, flashbang, smoke,
                 plasmaRifle, beamLaser, ionCannon, blasterPistol, pulseShotgun };
+            // Tecla E = mina de impulso (no lugar da barreira). Cenas antigas não têm o componente: põe aqui.
+            if (motor != null && motor.GetComponent<ConcussionMine>() == null) motor.gameObject.AddComponent<ConcussionMine>();
             if (motor != null) ownCollider = motor.GetComponent<Collider>();
             if (aimCamera == null) aimCamera = Camera.main;
             if (health == null && !TryGetComponent(out health)) health = gameObject.AddComponent<PlayerHealth>();
@@ -660,7 +663,7 @@ namespace Rogue.Gameplay
             if (input.Weapon1Pressed) requested = primaryChoice;
             else if (input.Weapon2Pressed) requested = secondaryChoice;
             else if (input.Weapon3Pressed) requested = KnifeSlot;
-            else if (input.IceWallPressed) requested = currentSlot == IceWallSlot ? previousSlot : IceWallSlot; // E de novo: volta
+            // E agora é a mina de impulso (ConcussionMine): a barreira de gelo saiu do jogo.
             else if (input.GadgetPressed) requested = gadgetChoice;
             else if (input.QuickSwitchPressed) requested = previousSlot;
 

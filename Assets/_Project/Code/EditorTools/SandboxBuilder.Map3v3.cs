@@ -13,7 +13,7 @@ namespace Rogue.EditorTools
     /// Asas nas laterais, casco por baixo; tudo fora do convés é só visual e fica atrás de um campo de força.
     ///
     /// No convés (tudo sólido, nada oco para se esconder dentro):
-    /// - CENTRO: plataforma do REATOR (objetivo: solta os orbes) com rampas norte/sul.
+    /// - CENTRO: plataforma do REATOR (cobertura central, ponto de disputa) com rampas norte/sul.
     /// - LESTE: a "ilha" de comando (torre da ponte) com um deck de artilharia a 3,5 m e duas rampas longas
     ///   (boas para descer de slide) — rota alta.
     /// - OESTE: a catapulta de lançamento (plataforma 1,8 m com rampas), caças estacionados e contêineres.
@@ -70,7 +70,7 @@ namespace Rogue.EditorTools
             SetupSpaceLighting();
             BuildDeck();
             BuildHull();
-            BuildReactorPlatform(out Transform reactor);
+            BuildReactorPlatform(out _);
             BuildCommandIsland();
             for (int s = 0; s < 2; s++)
             {
@@ -89,15 +89,12 @@ namespace Rogue.EditorTools
             spawnPoint.SetParent(mapRoot, false);
             spawnPoint.SetPositionAndRotation(spawn, Quaternion.identity);
 
-            // Modo de jogo: Coleta de Orbes.
-            var mode = new GameObject("Modo_ColetaDeOrbes").AddComponent<OrbGrabMode>();
-            Assign(mode, "reactor", reactor);
+            // Modo de jogo: Knockout (3 rounds em 5 min; empate = round 4 de desempate).
+            var mode = new GameObject("Modo_Knockout").AddComponent<KnockoutMode>();
             Assign(mode, "humanSpawn", spawnPoint);
-            Assign(mode, "orbMaterial", GetUnlitMaterial("Nave_Orbe", new Color(4f, 2.9f, 0.6f)));
-            Assign(mode, "spawnSound", AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/sabre_ligar.ogg"));
-            Assign(mode, "pickupSound", AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/ui_confirmar.ogg"));
+            Assign(mode, "roundStartSound", AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/ui_confirmar.ogg"));
+            Assign(mode, "roundEndSound", AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/anuncio_5.ogg"));
             Assign(mode, "winSound", AssetDatabase.LoadAssetAtPath<AudioClip>($"{SfxFolder}/anuncio_5.ogg"));
-            Assign(mode, "pickupFx", Cfx("CFXR3 Hit Light B (Air)"));
 
             // Bots dos Não-Humanos para testar (F5 liga/desliga o ataque).
             var bots = new GameObject("Bots_NaoHumanos").transform;
@@ -221,7 +218,7 @@ namespace Rogue.EditorTools
                 bool north = s == 1;
                 Ramp("Reator_Rampa", c, M(north, 0f, 0f, -7.6f), M(north, 0f, 1.2f, -4f), 4.5f, mDeckDark);
             }
-            // O reator: base blindada, anel e núcleo roxo brilhando (os orbes saem dele).
+            // O reator: base blindada, anel e núcleo brilhando (só visual).
             Material orb = GetUnlitMaterial("Nave_Orbe", new Color(4f, 2.9f, 0.6f));
             Block("Reator_Base", c, new Vector3(0f, 1.9f, 0f), new Vector3(1.6f, 1.4f, 1.6f), mHullDark, mapClimb);
             Disc("Reator_Anel", c, new Vector3(0f, 2.62f, 0f), 2f, orb);

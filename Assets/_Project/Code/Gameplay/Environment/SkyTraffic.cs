@@ -141,8 +141,9 @@ namespace Rogue.Gameplay
                     Duelist target = duel[(i + 1) % duel.Count];
                     Vector3 aim = (target.t.position - d.t.position).normalized;
                     FireBolt(d.t.position + aim * 4f, aim, d.blue);
+                    // Explosão lá no alto só no visual: sem tremer a tela de quem está jogando.
                     if (explosionFx != null && Random.value < 0.06f)
-                        AssetFx.Spawn(explosionFx, target.t.position, Quaternion.identity, 6f, 2f);
+                        AssetFx.DisableCameraShake(AssetFx.Spawn(explosionFx, target.t.position, Quaternion.identity, 6f, 2f));
                 }
             }
 

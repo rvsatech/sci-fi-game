@@ -39,7 +39,7 @@ namespace Rogue.Gameplay
                 return;
             }
 
-            // 3) Alt no chão = cambalhota (para a direção das teclas).
+            // 3) Shift no chão = cambalhota (para a direção das teclas).
             if (state.RollBufferTimer > 0f && state.Grounded && state.RollCooldown <= 0f && state.ActionLockTimer <= 0f)
             {
                 StartRoll(frame, flat, wishDir);

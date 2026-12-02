@@ -30,7 +30,7 @@ namespace Rogue.EditorTools
         /// <summary>Animações que repetem (o resto toca uma vez).</summary>
         private static readonly HashSet<string> MixamoLoops = new HashSet<string>
         {
-            "Sprint", "Two_Cycle_Sprint", "Hanging_Idle", "Hanging_Idle_2", "Diagonal_Wall_Run", "Sabre_Corrida",
+            "Sprint", "Two_Cycle_Sprint", "Hanging_Idle", "Hanging_Idle_2", "Diagonal_Wall_Run", "Sabre_Corrida", "Fall_B_Loop",
         };
 
         /// <summary>Pedaços curtos que vão e voltam (pose quase parada) em vez de repetir do começo.</summary>
@@ -40,7 +40,7 @@ namespace Rogue.EditorTools
         private static readonly HashSet<string> MixamoNoVertical = new HashSet<string>
         {
             "Jumping_Up", "Jump_From_Wall", "Vault_One_Hand", "Vault_Parkour", "Climbing_Up_Wall", "Climbing_Down_Wall",
-            "Diagonal_Wall_Run",
+            "Diagonal_Wall_Run", "Fall_B_Loop",
         };
 
         /// <summary>
@@ -109,6 +109,7 @@ namespace Rogue.EditorTools
             }
             // No ar caindo / pulo parado / pousos
             Str("airClip", "Fall_Loop");
+            Str("launchAirClip", "Fall_B_Loop"); // voando pela mina de impulso
             if (Has("Jumping_Up")) { Str("standJumpClip", "Jumping_Up"); Num("standJumpFrom", 0.3f); Num("standJumpSpeed", 0.9f); Num("standJumpTime", 0.6f); }
             if (Has("Falling_To_Landing")) { Str("landClip", "Falling_To_Landing"); Num("landClipFrom", 0.3f); Num("landClipTo", 0.95f); Num("landClipSpeed", 1.1f); }
             if (Has("Falling_To_Roll")) { Str("landRollClip", "Falling_To_Roll"); Num("landRollFrom", 0.55f); Num("landRollTo", 1.9f); Num("landRollSpeed", 1.25f); }

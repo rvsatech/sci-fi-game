@@ -25,7 +25,7 @@ namespace Rogue.Gameplay
 
         [Header("Chão")]
         [Tooltip("Velocidade de corrida normal, em metros por segundo.")]
-        public float runSpeed = 5.87f; // 6,9 - 15% (jogo menos corrido)
+        public float runSpeed = 7.1f; // 6,46 + 10%
 
         [Tooltip("Quão rápido chega na velocidade máxima (m/s²). 40 = ~0,15 s até correr: tem peso, mas responde.")]
         public float groundAcceleration = 80f;
@@ -78,7 +78,7 @@ namespace Rogue.Gameplay
         public float crouchHeight = 1.1f;
 
         [Tooltip("Velocidade andando agachado. O modo xiu (segurar X) anda nesta mesma velocidade, sem barulho de passo.")]
-        public float crouchSpeed = 3f;
+        public float crouchSpeed = 3.63f; // 3,3 + 10%
 
         [Tooltip("Metros por segundo que a altura da cápsula muda ao agachar/levantar.")]
         public float heightChangeSpeed = 8f;

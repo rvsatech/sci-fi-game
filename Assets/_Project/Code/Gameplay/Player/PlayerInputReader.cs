@@ -105,8 +105,8 @@ namespace Rogue.Gameplay
             look = new InputAction("Look", InputActionType.PassThrough, "<Mouse>/delta");
             jump = new InputAction("Jump", InputActionType.Button, KeyBindings.Path("Jump"));
             crouch = new InputAction("Crouch", InputActionType.Button, KeyBindings.Path("Crouch"));
-            // Mesma tecla do agachar: o contexto decide (Shift + Espaço perto da parede = correr na parede).
-            wallRun = new InputAction("WallRun", InputActionType.Button, KeyBindings.Path("Crouch"));
+            // Mesma tecla da cambalhota: o contexto decide (Shift + Espaço perto da parede = correr na parede).
+            wallRun = new InputAction("WallRun", InputActionType.Button, KeyBindings.Path("Roll"));
             prone = new InputAction("Prone", InputActionType.Button); // deitar removido: sem tecla
             slide = new InputAction("Slide", InputActionType.Button, KeyBindings.Path("Slide"));
             roll = new InputAction("Roll", InputActionType.Button, KeyBindings.Path("Roll"));
@@ -143,7 +143,7 @@ namespace Rogue.Gameplay
             move.ApplyBindingOverride(4, KeyBindings.Path("MoveRight"));
             jump.ApplyBindingOverride(0, KeyBindings.Path("Jump"));
             crouch.ApplyBindingOverride(0, KeyBindings.Path("Crouch"));
-            wallRun.ApplyBindingOverride(0, KeyBindings.Path("Crouch"));
+            wallRun.ApplyBindingOverride(0, KeyBindings.Path("Roll"));
             slide.ApplyBindingOverride(0, KeyBindings.Path("Slide"));
             roll.ApplyBindingOverride(0, KeyBindings.Path("Roll"));
             fire.ApplyBindingOverride(0, KeyBindings.Path("Fire"));

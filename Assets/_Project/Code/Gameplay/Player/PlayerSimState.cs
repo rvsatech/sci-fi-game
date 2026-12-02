@@ -67,6 +67,9 @@ namespace Rogue.Gameplay
         /// <summary>Deitado de barriga para cima (Ctrl).</summary>
         public bool Prone;
 
+        /// <summary>Foi arremessado (mina de impulso) e ainda não pousou: o visual usa a pose de voo.</summary>
+        public bool Launched;
+
         /// <summary>Tempo restante da lentidão depois de levantar (volta ao normal aos poucos).</summary>
         public float GetUpTimer;
 

@@ -153,6 +153,11 @@ namespace Rogue.Gameplay
             }
             SetHumanVisible(current < 0);
             if (current < 0 && weaponRoot != null) weaponRoot.localPosition = weaponRootLocal;
+            // A luneta esconde as peças do personagem que estavam na lista dela: o robô é criado depois,
+            // então a lista precisa ser refeita (senão o corpo do robô tampa a mira da AWP).
+            var playerVisual = GetComponent<PlayerVisual>();
+            if (playerVisual == null) playerVisual = GetComponentInParent<PlayerVisual>();
+            if (playerVisual != null) playerVisual.RefreshRenderers();
             toast = current < 0 ? "Personagem: Humano" : "Personagem: " + robots[current].name;
             toastTimer = 2f;
         }

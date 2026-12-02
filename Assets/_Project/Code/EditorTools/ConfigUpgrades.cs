@@ -13,7 +13,11 @@ namespace Rogue.EditorTools
         public const string ConfigFolder = "Assets/_Project/Config";
         public const string WeaponConfigFolder = "Assets/_Project/Config/Weapons";
 
-        public const int MovementVersion = 13;
+        public const int MovementVersion = 16;
+
+        /// <summary>Velocidades do jogo sci-fi (o montador da cena usa as mesmas).</summary>
+        public const float SciFiRunSpeed = 7.1f;     // 6,46 + 10%
+        public const float SciFiCrouchSpeed = 3.63f; // 3,3 + 10%
         public const int WeaponVersion = 11;
         public const int IceWallVersion = 2;
         public const int CameraVersion = 3;
@@ -164,6 +168,27 @@ namespace Rogue.EditorTools
                 config.runSpeed = 5.87f;
                 config.slideSpeedBoost = 1.35f;
                 config.wallRunSpeedFactor = 1.175f;
+            }
+
+            if (config.defaultsVersion < 14)
+            {
+                // v14: movimento +20% (corrida e andar agachado). Multiplica o valor atual (mantém ajustes feitos à mão).
+                config.runSpeed *= 1.2f;
+                config.crouchSpeed *= 1.2f;
+            }
+
+            if (config.defaultsVersion < 15)
+            {
+                // v15: jogo bem mais rápido (pedido do dono): corrida 9 m/s, agachado 4,6 m/s.
+                config.runSpeed = SciFiRunSpeed;
+                config.crouchSpeed = SciFiCrouchSpeed;
+            }
+
+            if (config.defaultsVersion < 16)
+            {
+                // v16: 9 m/s ficou rápido demais; volta para 6,46 + 10% (corrida 7,1; agachado 3,63).
+                config.runSpeed = SciFiRunSpeed;
+                config.crouchSpeed = SciFiCrouchSpeed;
             }
 
             config.defaultsVersion = MovementVersion;

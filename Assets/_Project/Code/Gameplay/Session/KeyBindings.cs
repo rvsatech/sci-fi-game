@@ -30,9 +30,9 @@ namespace Rogue.Gameplay
             new Entry("MoveLeft", "Andar para a esquerda", "MOVIMENTO", "<Keyboard>/a"),
             new Entry("MoveRight", "Andar para a direita", "MOVIMENTO", "<Keyboard>/d"),
             new Entry("Jump", "Pular / subir beirada", "MOVIMENTO", "<Keyboard>/space"),
-            new Entry("Crouch", "Agachar (+ Espaço: parede)", "MOVIMENTO", "<Keyboard>/leftShift"),
+            new Entry("Crouch", "Agachar", "MOVIMENTO", "<Keyboard>/leftCtrl"),
             new Entry("Slide", "Slide", "MOVIMENTO", "<Keyboard>/c"),
-            new Entry("Roll", "Cambalhota", "MOVIMENTO", "<Keyboard>/leftCtrl"),
+            new Entry("Roll", "Cambalhota (+ Espaço: parede)", "MOVIMENTO", "<Keyboard>/leftShift"),
             new Entry("QuietWalk", "Andar em silêncio", "MOVIMENTO", "<Keyboard>/x"),
             new Entry("Fire", "Atirar / golpear", "COMBATE", "<Mouse>/leftButton"),
             new Entry("Aim", "Mirar / defender", "COMBATE", "<Mouse>/rightButton"),
@@ -42,10 +42,10 @@ namespace Rogue.Gameplay
             new Entry("Weapon3", "Sabre de luz", "COMBATE", "<Keyboard>/3"),
             new Entry("QuickSwitch", "Troca rápida", "COMBATE", "<Keyboard>/q"),
             new Entry("Medkit", "Kit médico", "EQUIPAMENTO", "<Keyboard>/4"),
-            new Entry("IceWall", "Barreira", "EQUIPAMENTO", "<Keyboard>/e"),
+            new Entry("IceWall", "Mina de impulso (E de novo: explode)", "EQUIPAMENTO", "<Keyboard>/e"),
             new Entry("Gadget", "Gadget (granada...)", "EQUIPAMENTO", "<Keyboard>/g"),
             new Entry("Inventory", "Inventário", "EQUIPAMENTO", "<Keyboard>/b"),
-            new Entry("Interact", "Pegar orbe / interagir", "EQUIPAMENTO", "<Keyboard>/f"),
+            new Entry("Interact", "Interagir", "EQUIPAMENTO", "<Keyboard>/f"),
         };
 
         private const string Prefix = "rogue.tecla.";

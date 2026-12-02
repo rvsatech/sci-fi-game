@@ -47,6 +47,8 @@ namespace Rogue.Gameplay
         [SerializeField] private string crouchIdleClip = "Crouch_Idle_Loop";
         [SerializeField] private string crouchMoveClip = "Crouch_Fwd_Loop";
         [SerializeField] private string airClip = "Jump_Loop";
+        [Tooltip("Pose no ar quando é arremessado pela mina de impulso (até pousar). Vazio = pose normal de pulo.")]
+        [SerializeField] private string launchAirClip = "Fall_B_Loop";
         [Tooltip("Pulo correndo: pose de passada aberta (uma perna na frente, outra atrás), tirada da corrida e quase " +
                  "parada no ar. Abaixo de leapMinSpeed (ou caindo de alto) usa airClip.")]
         [SerializeField] private float leapPoseTime = 0.17f;
@@ -827,6 +829,10 @@ namespace Rogue.Gameplay
                         clipSpeed = airShotSpeed;
                         if (airShotRestart) restartAt = airShotFrom;
                         airShotRestart = false;
+                    }
+                    else if (!s.Grounded && s.Launched && HasClip(launchAirClip))
+                    {
+                        clip = launchAirClip; // voando pela mina de impulso
                     }
                     else if (!s.Grounded)
                     {
