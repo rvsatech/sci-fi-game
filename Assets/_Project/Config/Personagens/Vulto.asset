@@ -15,6 +15,7 @@ MonoBehaviour:
   id: vulto
   displayName: Vulto
   description: "Operador t\xE1tico: colete, joelheira e luva."
+  role: 
   model: {fileID: -7504184398531512168, guid: e15f837afda04158837783b1d02a6b06, type: 3}
   bodyHeight: 1.8195864
   hipsScale: 1.03486

@@ -27,6 +27,12 @@ namespace Rogue.GameModes
         public static float Countdown = -1f;
         public static string CountdownLabel = "";
 
+        /// <summary>Preparação antes da partida (tela de armas e agente aberta) e quanto falta (s).</summary>
+        public static bool LoadoutOpen;
+        public static float LoadoutTimeLeft;
+        /// <summary>A tela pede para encerrar a preparação antes do tempo (botão PRONTO).</summary>
+        public static bool LoadoutSkipRequested;
+
         public static string Banner = "";
         public static float BannerUntil;
         public static int Version; // muda a cada alteração (o HUD só redesenha quando muda)
@@ -49,6 +55,9 @@ namespace Rogue.GameModes
             CountdownLabel = "";
             Banner = "";
             BannerUntil = 0f;
+            LoadoutOpen = false;
+            LoadoutTimeLeft = 0f;
+            LoadoutSkipRequested = false;
             Prompt = "";
             PickProgress = 0f;
             Touch();

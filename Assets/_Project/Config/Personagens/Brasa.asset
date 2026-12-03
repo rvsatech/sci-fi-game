@@ -15,6 +15,7 @@ MonoBehaviour:
   id: brasa
   displayName: Brasa
   description: "Brigona de rua: jaqueta curta e t\xEAnis."
+  role: 
   model: {fileID: -7504184398531512168, guid: 6dae43fbe1db4ce3a85bcc51637976fe, type: 3}
   bodyHeight: 1.7750511
   hipsScale: 1.01618

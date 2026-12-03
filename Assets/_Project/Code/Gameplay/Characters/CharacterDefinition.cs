@@ -13,6 +13,8 @@ namespace Rogue.Gameplay
         public string id;
         public string displayName;
         [TextArea] public string description;
+        [Tooltip("Função do agente mostrada na tela de escolha (ex.: Assalto, Suporte). Vazio = não mostra.")]
+        public string role;
 
         [Tooltip("Modelo 3D do agente (.glb com os mesmos ossos do manequim).")]
         public GameObject model;

@@ -121,6 +121,24 @@ namespace Rogue.Gameplay
         /// <summary>Quantos corpos não-humanos existem e o nome de cada um (menu).</summary>
         public int Count => robots != null ? robots.Length : 0;
 
+        /// <summary>Nome do corpo não-humano número "index".</summary>
+        public string NameAt(int index) => robots != null && index >= 0 && index < robots.Length && robots[index] != null
+            ? robots[index].name : "";
+
+        /// <summary>Corpo vestido agora (-1 = humano).</summary>
+        public int CurrentIndex => current;
+
+        /// <summary>Veste o corpo "index" (-1 = volta para o humano). Usado pela tela de preparação.</summary>
+        public void SelectBody(int index)
+        {
+            if (bodies == null) return;
+            startupPending = false;
+            index = Mathf.Clamp(index, -1, bodies.Length - 1);
+            if (index == current) return;
+            Select(index);
+            if (index >= 0) GameSession.NonHumanCharacter = index;
+        }
+
         /// <summary>Nome do corpo não-humano vestido agora (null = humano).</summary>
         public string CurrentName => current >= 0 && robots != null && current < robots.Length ? robots[current].name : null;
 

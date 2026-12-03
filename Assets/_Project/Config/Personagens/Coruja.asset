@@ -15,6 +15,7 @@ MonoBehaviour:
   id: coruja
   displayName: Coruja
   description: "Atirador: camisa de campo, colete leve e bon\xE9."
+  role: 
   model: {fileID: -7504184398531512168, guid: ac6cb7e1be6a4609aca33b580608dc75, type: 3}
   bodyHeight: 1.8195864
   hipsScale: 1.03486

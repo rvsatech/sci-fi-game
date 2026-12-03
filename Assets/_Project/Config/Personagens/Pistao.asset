@@ -15,6 +15,7 @@ MonoBehaviour:
   id: pistao
   displayName: "Pist\xE3o"
   description: "Mec\xE2nico da f\xE1brica: macac\xE3o e capacete."
+  role: 
   model: {fileID: -7504184398531512168, guid: d4d14ff83c724ba2b6043870ca31c6cd, type: 3}
   bodyHeight: 1.8195864
   hipsScale: 1.03486

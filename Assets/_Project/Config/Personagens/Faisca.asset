@@ -15,6 +15,7 @@ MonoBehaviour:
   id: faisca
   displayName: "Fa\xEDsca"
   description: 'Hacker: agasalho esportivo e fone.'
+  role: 
   model: {fileID: -7504184398531512168, guid: 981c469f39074d38a4a99b034bfdfed5, type: 3}
   bodyHeight: 1.7750511
   hipsScale: 1.01618

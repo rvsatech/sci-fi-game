@@ -90,6 +90,9 @@ namespace Rogue.UI
             BuildPause();
             RefreshKeys();
             KeyBindings.Changed += RefreshKeys;
+
+            // Tela de preparação (armas e agente) antes da partida: abre sozinha quando o modo pede.
+            gameObject.AddComponent<LoadoutScreen>().Init(theme, weapons);
         }
 
         // ===================== Montagem =====================

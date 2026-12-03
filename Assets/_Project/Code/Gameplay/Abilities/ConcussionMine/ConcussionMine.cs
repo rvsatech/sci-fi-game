@@ -97,7 +97,7 @@ namespace Rogue.Gameplay
             float dt = Time.fixedDeltaTime;
             if (cooldownLeft > 0f) cooldownLeft = Mathf.Max(0f, cooldownLeft - dt);
 
-            bool pressed = motor != null && motor.LastInput.IceWallPressed;
+            bool pressed = motor != null && motor.LastInput.IceWallPressed && !PlayerInputReader.MenuOpen;
             if (pressed)
             {
                 if (mine == MineState.Ready && cooldownLeft <= 0f) Throw();

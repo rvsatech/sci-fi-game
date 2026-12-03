@@ -15,6 +15,7 @@ MonoBehaviour:
   id: sombra
   displayName: Sombra
   description: "Infiltradora: traje justo, m\xE1scara e botas altas."
+  role: 
   model: {fileID: -7504184398531512168, guid: 80b5bcdfc2c841bab9423b2029fa546d, type: 3}
   bodyHeight: 1.7750511
   hipsScale: 1.01618

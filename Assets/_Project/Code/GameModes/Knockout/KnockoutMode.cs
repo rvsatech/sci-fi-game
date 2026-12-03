@@ -16,11 +16,13 @@ namespace Rogue.GameModes
     /// </summary>
     public sealed class KnockoutMode : MonoBehaviour
     {
-        private enum Phase { PreRound, Playing, RoundOver, MatchOver }
+        private enum Phase { Loadout, PreRound, Playing, RoundOver, MatchOver }
 
         [SerializeField] private Transform humanSpawn;
 
         [Header("Tempo")]
+        [Tooltip("Preparação antes da partida: tela de armas e agente (s). 0 = sem preparação.")]
+        [SerializeField] private float loadoutSeconds = 30f;
         [Tooltip("Duração total dos rounds normais (s). Dividida igualmente entre eles.")]
         [SerializeField] private float matchSeconds = 300f;
         [SerializeField] private int rounds = 3;
@@ -87,7 +89,34 @@ namespace Rogue.GameModes
             humanWins = nonHumanWins = 0;
             roundsPlayed = 0;
             tiebreaker = false;
-            StartPreRound();
+            if (loadoutSeconds > 0f) StartLoadout();
+            else StartPreRound();
+        }
+
+        /// <summary>Preparação: todo mundo na base, ninguém ataca, a tela de armas/agente abre por loadoutSeconds.</summary>
+        private void StartLoadout()
+        {
+            phase = Phase.Loadout;
+            phaseLeft = loadoutSeconds;
+            ResetEveryone();
+            TrainingBot.Paused = true;
+            MatchState.Round = 1;
+            MatchState.Tiebreaker = false;
+            MatchState.Countdown = -1f;
+            MatchState.Banner = "";
+            MatchState.LoadoutSkipRequested = false;
+            MatchState.LoadoutOpen = true;
+            MatchState.LoadoutTimeLeft = phaseLeft;
+            MatchState.TimeLeft = phaseLeft;
+            PushScore();
+        }
+
+        private void EndLoadout()
+        {
+            MatchState.LoadoutOpen = false;
+            MatchState.LoadoutSkipRequested = false;
+            MatchState.Touch();
+            StartPreRound(); // contagem 3, 2, 1 e o round 1 começa
         }
 
         /// <summary>Todo mundo de volta na base com vida cheia; contagem e o round começa.</summary>
@@ -141,6 +170,13 @@ namespace Rogue.GameModes
             float dt = Time.deltaTime;
             switch (phase)
             {
+                case Phase.Loadout:
+                    phaseLeft -= dt;
+                    MatchState.LoadoutTimeLeft = Mathf.Max(0f, phaseLeft);
+                    MatchState.TimeLeft = MatchState.LoadoutTimeLeft;
+                    if (phaseLeft <= 0f || MatchState.LoadoutSkipRequested) EndLoadout();
+                    break;
+
                 case Phase.PreRound:
                     phaseLeft -= dt;
                     // Acima de preRoundSeconds (aviso do desempate): sem contagem, o aviso aparece.

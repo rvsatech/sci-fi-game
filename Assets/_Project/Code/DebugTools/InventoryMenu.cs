@@ -74,7 +74,7 @@ namespace Rogue.DebugTools
             y = DrawRow(x, y, "<b>G · Gadget</b>  (segura o botão e solta para jogar)", LoadoutCategory.Gadget);
             if (hasCharacters) y = DrawCharacters(x, y, width - 44f);
             GUI.Label(new Rect(x, y + 4f, width - 44f, 48f),
-                "Sempre com você: 3 faca · 4 kit médico · E parede de gelo\nB ou Esc fecha", labelStyle);
+                "Sempre com você: 3 sabre · 4 kit médico · E mina de impulso\nB ou Esc fecha", labelStyle);
         }
 
         /// <summary>Agente (personagem) e skin. Troca na hora; a escolha fica salva.</summary>
