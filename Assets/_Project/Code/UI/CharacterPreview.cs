@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Rogue.Gameplay;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -19,6 +20,15 @@ namespace Rogue.UI
 
         private GameObject current;
         private Animator currentAnimator;
+
+        // Agentes humanos: animações convertidas (Legacy) tocadas direto nos ossos, em sequência.
+        private Animation legacyAnimation;
+        private readonly List<(string clip, float loops, bool saber)> sequence = new List<(string, float, bool)>();
+        private int step;
+        private float stepTime;
+        private Transform hipsBone;
+        private float hipsScale = 1f;
+        private Vector3 scaledHips;
         private Transform menuSaber;
         private Transform rightHand;
         private Transform leftHand;
@@ -39,6 +49,14 @@ namespace Rogue.UI
             set { if (anchor != null) anchor.gameObject.SetActive(value); }
         }
 
+        /// <summary>Esconde a plataforma de holograma (o boneco continua). Usado com a imagem fixa de fundo.</summary>
+        public void HideStage()
+        {
+            if (anchor == null || anchor.parent == null) return;
+            foreach (Renderer r in anchor.parent.GetComponentsInChildren<Renderer>(true))
+                if (!r.transform.IsChildOf(anchor)) r.enabled = false;
+        }
+
         private void Awake()
         {
             if (flashLight != null) flashBase = flashLight.intensity;
@@ -49,6 +67,9 @@ namespace Rogue.UI
             if (current != null) Destroy(current);
             current = null;
             currentAnimator = null;
+            legacyAnimation = null;
+            sequence.Clear();
+            hipsBone = null;
             rightHand = leftHand = null;
             if (entry == null || entry.prefab == null || anchor == null) return;
 
@@ -86,10 +107,14 @@ namespace Rogue.UI
                 RobotBodies.PaintToon(current, catalog.toonTemplate, entry.bodyTint, entry.glowColor);
             }
 
-            // Animação parada (humanoide).
+            // Animação parada. Agentes humanos: os clipes já convertidos para o esqueleto deles (como no jogo).
             Animation legacy = current.GetComponentInChildren<Animation>();
             if (legacy != null) legacy.enabled = false;
-            if (entry.avatar != null && catalog != null && catalog.idleController != null)
+            if (entry.rosterIndex >= 0 && StartLegacyIdle(entry))
+            {
+                // pronto: animado pelos ossos
+            }
+            else if (entry.avatar != null && catalog != null && catalog.idleController != null)
             {
                 Animator animator = current.GetComponent<Animator>();
                 if (animator == null) animator = current.AddComponent<Animator>();
@@ -115,6 +140,70 @@ namespace Rogue.UI
             saberCalibrated = false;
         }
 
+        /// <summary>Toca as animações do menu (Legacy) no agente humano. false = sem clipes (usa o modo antigo).</summary>
+        private bool StartLegacyIdle(MenuCatalog.CharacterEntry entry)
+        {
+            if (catalog == null || catalog.humanMenuClips == null || catalog.humanMenuClips.Length == 0) return false;
+            CharacterDefinition def = catalog.roster != null ? catalog.roster.Get(entry.rosterIndex) : null;
+
+            // Onde fica o componente Animation (o mesmo caminho que o jogo usa).
+            Transform host = current.transform;
+            if (def != null && !string.IsNullOrEmpty(def.animationHostPath))
+            {
+                Transform found = current.transform.Find(def.animationHostPath);
+                if (found != null) host = found;
+            }
+            legacyAnimation = host.GetComponent<Animation>();
+            if (legacyAnimation == null) legacyAnimation = host.gameObject.AddComponent<Animation>();
+            legacyAnimation.playAutomatically = false;
+            legacyAnimation.cullingType = AnimationCullingType.AlwaysAnimate;
+
+            AnimationClip saber = null, warrior = null, victory = null;
+            foreach (AnimationClip clip in catalog.humanMenuClips)
+            {
+                if (clip == null) continue;
+                if (legacyAnimation.GetClip(clip.name) == null) legacyAnimation.AddClip(clip, clip.name);
+                legacyAnimation[clip.name].wrapMode = WrapMode.Loop;
+                if (clip.name.Contains("Sabre")) saber = clip;
+                else if (clip.name.Contains("Guerreiro")) warrior = clip;
+                else if (clip.name.Contains("Vitoria")) victory = clip;
+            }
+            // Mesma sequência do menu antigo: sabre → guerreiro → sabre → vitória.
+            if (saber != null) sequence.Add((saber.name, 2f, true));
+            if (warrior != null) sequence.Add((warrior.name, 1.5f, false));
+            if (saber != null && (warrior != null || victory != null)) sequence.Add((saber.name, 2f, true));
+            if (victory != null) sequence.Add((victory.name, 1f, false));
+            if (sequence.Count == 0) { legacyAnimation = null; return false; }
+
+            legacyAnimation.enabled = true;
+            step = 0;
+            stepTime = 0f;
+            legacyAnimation.Play(sequence[0].clip);
+
+            // Quadril na proporção do corpo (perna mais comprida = quadril mais alto), como no jogo.
+            hipsScale = def != null && def.hipsScale > 0.01f ? def.hipsScale : 1f;
+            hipsBone = FindBone(current.transform, "DEF-hips");
+            scaledHips = new Vector3(float.NaN, 0f, 0f);
+            Transform r = FindBone(current.transform, "DEF-hand.R"), l = FindBone(current.transform, "DEF-hand.L");
+            rightHand = r; leftHand = l;
+            return true;
+        }
+
+        private static Transform FindBone(Transform root, string name)
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t;
+            return null;
+        }
+
+        /// <summary>A animação de agora é a do sabre na mão (e não está trocando de uma para outra)?</summary>
+        private bool SaberPose()
+        {
+            if (legacyAnimation != null)
+                return sequence.Count > 0 && sequence[step].saber && stepTime > 0.5f;
+            return currentAnimator != null && !currentAnimator.IsInTransition(0) &&
+                   currentAnimator.GetCurrentAnimatorStateInfo(0).IsTag("Sabre");
+        }
+
         /// <summary>
         /// Sabre na mão só na animação com a tag "Sabre" (fora das transições). Na primeira vez em que as duas
         /// mãos estão juntas no cabo, mede a direção da lâmina em relação à mão direita; depois o sabre fica preso
@@ -122,16 +211,22 @@ namespace Rogue.UI
         /// </summary>
         private void LateUpdate()
         {
+            // Quadril do agente na proporção do corpo (só quando a animação mexeu nele).
+            if (hipsBone != null && Mathf.Abs(hipsScale - 1f) > 0.0001f && hipsBone.localPosition != scaledHips)
+            {
+                scaledHips = hipsBone.localPosition * hipsScale;
+                hipsBone.localPosition = scaledHips;
+            }
+
             if (menuSaber == null) return;
-            bool show = currentAnimator != null && rightHand != null && leftHand != null && appear > 0.6f &&
-                        !currentAnimator.IsInTransition(0) && currentAnimator.GetCurrentAnimatorStateInfo(0).IsTag("Sabre");
+            bool show = rightHand != null && leftHand != null && appear > 0.6f && SaberPose();
 
             if (show && !saberCalibrated)
             {
                 Vector3 handle = rightHand.position - leftHand.position;
                 float scale = shownHeight / 1.8f;
                 float distance = handle.magnitude / Mathf.Max(0.1f, scale);
-                if (distance > 0.05f && distance < 0.4f && currentAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime > 0.1f)
+                if (distance > 0.05f && distance < 0.4f)
                 {
                     Vector3 blade = handle.normalized;
                     if (Vector3.Dot(blade, Vector3.up + current.transform.forward) < 0f) blade = -blade; // ponta para cima/frente
@@ -169,6 +264,20 @@ namespace Rogue.UI
                             mouse.position.ReadValue().x > Screen.width * 0.4f && mouse.position.ReadValue().x < Screen.width * 0.78f;
             if (dragging) yaw -= mouse.delta.ReadValue().x * 0.35f;
             else yaw += autoTurnSpeed * dt;
+
+            // Sequência das animações do agente humano (troca suave de uma para a outra).
+            if (legacyAnimation != null && sequence.Count > 0)
+            {
+                stepTime += Time.deltaTime;
+                var now = sequence[step];
+                AnimationState state = legacyAnimation[now.clip];
+                if (state != null && stepTime >= state.length * now.loops)
+                {
+                    step = (step + 1) % sequence.Count;
+                    stepTime = 0f;
+                    legacyAnimation.CrossFade(sequence[step].clip, 0.45f);
+                }
+            }
 
             if (current != null)
             {

@@ -521,6 +521,8 @@ namespace Rogue.EditorTools
             catalog.nonHumans = nonHumans.ToArray();
             catalog.toonTemplate = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialFolder}/M_Toon_Base.mat");
             catalog.idleController = BuildIdleController();
+            catalog.humanMenuClips = MenuLegacyClips();
+            catalog.backgroundImage = MenuBackgroundImage();
             catalog.saberPrefab = BuildMenuSaber();
 
             // Armas (mesmos arquivos da arena; a posição na lista do PlayerWeapons vem do 'slot' de cada uma).
@@ -707,6 +709,44 @@ namespace Rogue.EditorTools
                     go.duration = 0.45f;
                 }
             return controller;
+        }
+
+        /// <summary>
+        /// Animações do menu já convertidas para o esqueleto dos agentes (as mesmas que o jogo usa): no menu elas
+        /// tocam direto nos ossos. O mapa humano montado por agente deixava o boneco torto (pés, quadril, tronco).
+        /// </summary>
+        private static AnimationClip[] MenuLegacyClips()
+        {
+            ConvertMixamoAnimations(false); // garante os .anim convertidos (só converte o que mudou)
+            var clips = new List<AnimationClip>();
+            foreach (string name in new[] { "Menu_Idle_Sabre", "Menu_Guerreiro", "Menu_Vitoria" })
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{MixamoClipFolder}/{name}.anim");
+                if (clip != null) clips.Add(clip);
+            }
+            return clips.ToArray();
+        }
+
+        /// <summary>Imagem fixa de fundo do menu: Art/UI/Fundo_Menu.png ou .jpg (vira Sprite sozinha). Sem ela, null.</summary>
+        private static Sprite MenuBackgroundImage()
+        {
+            foreach (string ext in new[] { "png", "jpg", "jpeg" })
+            {
+                string path = $"{UiFolder}/Fundo_Menu.{ext}";
+                if (AssetImporter.GetAtPath(path) is not TextureImporter importer) continue;
+                if (importer.textureType != TextureImporterType.Sprite || importer.maxTextureSize < 4096 ||
+                    importer.textureCompression != TextureImporterCompression.CompressedHQ)
+                {
+                    importer.textureType = TextureImporterType.Sprite;
+                    importer.spriteImportMode = SpriteImportMode.Single;
+                    importer.mipmapEnabled = false;
+                    importer.maxTextureSize = 4096;
+                    importer.textureCompression = TextureImporterCompression.CompressedHQ;
+                    importer.SaveAndReimport();
+                }
+                return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            }
+            return null;
         }
 
         /// <summary>Clipe humanoide de um arquivo do Mixamo (repetindo sozinho), ou null.</summary>

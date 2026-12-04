@@ -106,6 +106,16 @@ namespace Rogue.UI
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
+            // Fundo com imagem fixa: some a plataforma e as vagas de convite no chão (fica só a imagem).
+            if (StaticBackground)
+            {
+                if (preview != null) preview.HideStage();
+                if (invitePoints != null)
+                    foreach (Transform point in invitePoints)
+                        if (point != null)
+                            foreach (Renderer r in point.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+            }
+
             primary = GameSession.Primary;
             secondary = GameSession.Secondary;
             gadget = GameSession.Gadget;
@@ -193,12 +203,17 @@ namespace Rogue.UI
             preview.Show(SelectedEntry(GameSession.Team), GameSession.Team == Team.Humanos ? GameSession.HumanSkin : 0);
         }
 
+        /// <summary>Tem imagem fixa de fundo: o início fica só com ela (sem boneco, plataforma e convites).</summary>
+        private bool StaticBackground => catalog != null && catalog.backgroundImage != null;
+
         private void ShowPage(Page next)
         {
             page = next;
             foreach (var pair in pages) pair.Value.gameObject.SetActive(pair.Key == next);
             foreach (var pair in navTabs) pair.Value.Selected = pair.Key == next;
-            if (preview != null) preview.Visible = next != Page.Season;
+            // Com a imagem de fundo, o boneco só aparece onde se escolhe agente/skin (Agentes e Loja).
+            if (preview != null)
+                preview.Visible = StaticBackground ? next == Page.Agents || next == Page.Shop : next != Page.Season;
             if (next == Page.Agents)
             {
                 viewTeam = GameSession.Team;
@@ -443,7 +458,7 @@ namespace Rogue.UI
         private void UpdateCenterTags()
         {
             Camera cam = Camera.main;
-            bool lobby = page == Page.Lobby && !settings.IsOpen;
+            bool lobby = page == Page.Lobby && !settings.IsOpen && !StaticBackground;
             nickTag.gameObject.SetActive(lobby && preview != null && cam != null);
             float scale = canvas.scaleFactor > 0f ? canvas.scaleFactor : 1f;
             if (nickTag.gameObject.activeSelf)

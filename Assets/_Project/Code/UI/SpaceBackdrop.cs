@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.UI;
 
 namespace Rogue.UI
 {
@@ -31,6 +32,13 @@ namespace Rogue.UI
 
         private void Start()
         {
+            // Imagem fixa de fundo: fica atrás de tudo (o boneco e a plataforma aparecem na frente dela).
+            if (catalog != null && catalog.backgroundImage != null)
+            {
+                BuildStaticBackground(catalog.backgroundImage);
+                return;
+            }
+
             additive = catalog != null && catalog.glowMaterial != null ? catalog.glowMaterial : CreateAdditive();
             BuildStars();
             BuildNebula();
@@ -39,6 +47,34 @@ namespace Rogue.UI
         }
 
         // ===================== Montagem =====================
+
+        /// <summary>Imagem cobrindo a tela inteira, desenhada lá no fundo da câmera (atrás do personagem 3D).</summary>
+        private void BuildStaticBackground(Sprite sprite)
+        {
+            Camera cam = Camera.main;
+            var go = new GameObject("Fundo_Imagem", typeof(RectTransform));
+            var canvas = go.AddComponent<Canvas>();
+            if (cam != null)
+            {
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = cam;
+                canvas.planeDistance = cam.farClipPlane * 0.9f;
+            }
+            else canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = -100;
+
+            var holder = new GameObject("Imagem", typeof(RectTransform));
+            holder.transform.SetParent(go.transform, false);
+            var rt = (RectTransform)holder.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            var image = holder.AddComponent<Image>();
+            image.sprite = sprite;
+            image.raycastTarget = false;
+            // Cobre a tela toda sem esticar (corta as sobras, como "cover" no CSS).
+            var fitter = holder.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = sprite.rect.width / Mathf.Max(1f, sprite.rect.height);
+        }
 
         private static Texture2D softDot;
 

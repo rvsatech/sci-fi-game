@@ -46,6 +46,9 @@ namespace Rogue.UI
         public CharacterEntry[] nonHumans = Array.Empty<CharacterEntry>();
         [Tooltip("Animação parada (humanoide) tocada na prévia.")]
         public RuntimeAnimatorController idleController;
+        [Tooltip("Agentes humanos: as mesmas animações do menu já convertidas para o esqueleto do jogo (Legacy), " +
+                 "na ordem sabre → guerreiro → sabre → vitória. Tocadas direto nos ossos, como no jogo (não ficam tortas).")]
+        public AnimationClip[] humanMenuClips = Array.Empty<AnimationClip>();
         [Tooltip("Sabre de luz que aparece na mão durante a animação parada com o sabre (estado com tag \"Sabre\").")]
         public GameObject saberPrefab;
         public Material toonTemplate;
@@ -56,6 +59,11 @@ namespace Rogue.UI
         public WeaponConfig[] gadgets = Array.Empty<WeaponConfig>();
         [Tooltip("Sempre vão junto (só para mostrar): sabre, kit médico, barreira.")]
         public WeaponConfig[] fixedItems = Array.Empty<WeaponConfig>();
+
+        [Header("Fundo do menu")]
+        [Tooltip("Imagem fixa de fundo (ex.: feita por IA). Com ela, o espaço 3D (estrelas, planeta, naves) não é montado. " +
+                 "O menu Sci-Fi → 5 pega sozinho o arquivo Art/UI/Fundo_Menu.png (ou .jpg).")]
+        public Sprite backgroundImage;
 
         [Header("Cenário espacial")]
         public GameObject[] ships = Array.Empty<GameObject>();
